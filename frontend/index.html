@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>DM32 Hotspot Web</title>
+<style>
+:root{
+  --bg:#090d11;--bg-glow:#18303a;--side-bg:#0c1217;--panel:#111820;--panel2:#151f28;
+  --card-grad:linear-gradient(145deg,#131c23,#10171d);--input-bg:#0b1217;--table-bg:#080d11;
+  --th-bg:#0e151b;--hover-row:#101820;--btn-bg:#18232c;--btn-hover:#1d2b35;--nav-hover:#17232b;
+  --line:#25313b;--line-soft:#182128;--text:#edf4f6;--muted:#8fa0aa;--nav-text:#a7b3ba;
+  --green:#38d49a;--amber:#efb951;--red:#f07171;--blue:#4aa9c9;--accent:#70cdb0;
+  --note-bg:#211e16;--note-text:#d8c9a2;--info-bg:#122029;--info-text:#b8d7e6;--radius:15px
+}
+html[data-theme="light"]{
+  --bg:#f2f5f8;--bg-glow:#dbeaf0;--side-bg:#ffffff;--panel:#ffffff;--panel2:#f7f9fb;
+  --card-grad:linear-gradient(145deg,#ffffff,#f6f9fc);--input-bg:#ffffff;--table-bg:#ffffff;
+  --th-bg:#eef3f7;--hover-row:#f3f7fa;--btn-bg:#eef3f7;--btn-hover:#e2eaf0;--nav-hover:#eef4f8;
+  --line:#d2dce4;--line-soft:#e6edf2;--text:#16222c;--muted:#5b6b77;--nav-text:#495965;
+  --green:#169c6b;--amber:#c98512;--red:#d64545;--blue:#1d7fa3;--accent:#127a5d;
+  --note-bg:#fff8e6;--note-text:#6c5316;--info-bg:#eaf5fa;--info-text:#1c5268
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 0%,var(--bg-glow) 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;transition:background .2s,color .2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--btn-bg);color:var(--text);padding:9px 14px;transition:.15s border-color,.15s background}
+button:hover{border-color:#477486;background:var(--btn-hover)}
+button.small{padding:5px 10px;font-size:12px}
+.primary{background:#126a54;border-color:#22876d;color:#fff;font-weight:700}
+.primary:hover{background:#167d63;border-color:#2ea384}
+.danger{color:#ff7b7b;border-color:#7a3434}
+.shell{display:grid;grid-template-columns:246px 1fr;min-height:100vh}
+.side{border-right:1px solid var(--line);background:var(--side-bg);padding:22px 16px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:11px;align-items:center;padding:3px 8px}
+.logo{display:grid;place-items:center;width:38px;height:38px;background:#123f3c;border:1px solid #1b7261;border-radius:12px;color:#70e4bf;font-size:18px;font-weight:800}
+.brand strong{font-size:14px;letter-spacing:.02em}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.nav{display:grid;gap:4px}
+.nav button{background:none;border:0;text-align:left;color:var(--nav-text);padding:10px 12px;display:flex;align-items:center;gap:6px}
+.nav button.active,.nav button:hover{background:var(--nav-hover);color:var(--text)}
+.nav .ico{display:inline-block;width:22px;color:var(--accent);text-align:center}
+.sidefoot{margin-top:auto;color:var(--muted);font-size:11px;padding:0 6px;display:grid;gap:8px}
+.main{padding:26px clamp(18px,4vw,50px);max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.top h1{font-size:25px;margin:3px 0}
+.subtitle{color:var(--muted)}
+.topbadges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{padding:6px 11px;border:1px solid var(--line);border-radius:30px;color:var(--muted);display:flex;gap:7px;align-items:center;background:var(--panel);font-size:12px}
+.badge select{background:transparent;border:0;color:var(--text);outline:none;cursor:pointer;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:#7f8c93;display:inline-block;flex-shrink:0}
+.dot.good{background:var(--green);box-shadow:0 0 12px #38d49a88}
+.dot.warn{background:var(--amber);box-shadow:0 0 8px #efb95155}
+.dot.bad{background:var(--red);box-shadow:0 0 10px #f0717166}
+@keyframes breatheWarn{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 4px 0 #efb95144}50%{opacity:.55;transform:scale(.92);box-shadow:0 0 12px 3px #efb95177}}
+@keyframes breatheBad{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 4px 0 #f0717155}50%{opacity:.5;transform:scale(.9);box-shadow:0 0 13px 3px #f0717188}}
+@keyframes breatheGood{0%,100%{opacity:1;box-shadow:0 0 6px 0 #38d49a55}50%{opacity:.85;box-shadow:0 0 12px 2px #38d49a88}}
+.dot.warn{animation:breatheWarn 2s ease-in-out infinite}
+.dot.bad{animation:breatheBad 1.3s ease-in-out infinite}
+.dot.good.pulse{animation:breatheGood 2.6s ease-in-out infinite}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:14px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.grid{display:grid;gap:15px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.card,.section{background:var(--card-grad);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.label{color:var(--muted);font-size:12px}
+.value{font-size:19px;font-weight:650;margin-top:8px}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.section{margin-bottom:16px}
+.section h2{font-size:16px;margin:0}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.sectionfoot{display:flex;justify-content:flex-end;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+.controls{display:flex;flex-wrap:wrap;gap:9px}
+.two{grid-template-columns:1.2fr .8fr}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+.field input,.field select,.field textarea{width:100%;padding:9px 11px;background:var(--input-bg);color:var(--text);border:1px solid var(--line);border-radius:8px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field small{color:var(--muted);display:block;margin-top:5px;font-size:11px}
+.full{grid-column:1/-1}
+.note{border-left:3px solid var(--amber);padding:10px 13px;background:var(--note-bg);color:var(--note-text);border-radius:4px;font-size:12px}
+.note.info{border-left-color:var(--blue);background:var(--info-bg);color:var(--info-text)}
+.statusline{display:flex;gap:9px;align-items:center}
+.tag{border:1px solid var(--line);border-radius:30px;padding:3px 9px;font-size:10px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.tag.ok{border-color:#226e55;color:var(--green);background:#0f282222}
+.tag.warn{border-color:#6e5622;color:var(--amber);background:#261f1122}
+.tag.bad{border-color:#6e2a2a;color:var(--red);background:#28121422}
+.tablewrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px;background:var(--table-bg)}
+.tablewrap.mini{max-height:230px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+th{position:sticky;top:0;background:var(--th-bg);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;z-index:1}
+tr:hover td{background:var(--hover-row)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hidden{display:none!important}
+.checks{display:grid;gap:8px}
+.check{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;border-bottom:1px solid var(--line-soft);padding:10px 0}
+.check:last-child{border:0}
+.ok{color:var(--green)}.no{color:var(--amber)}
+.modalback{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:50}
+.modal{max-width:460px;width:92%;background:var(--panel);border:1px solid var(--line);padding:23px;border-radius:14px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--panel2);color:var(--text);border:1px solid var(--blue);border-radius:10px;padding:12px 16px;max-width:420px;z-index:60;box-shadow:0 8px 24px #0004}
+.proto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.proto-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px;display:grid;gap:8px}
+.proto-card label.head{display:flex;align-items:center;justify-content:space-between;font-weight:650;cursor:pointer}
+.bm-list{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:var(--table-bg)}
+.bm-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line-soft);font-size:12px}
+.bm-item:last-child{border-bottom:0}
+.os-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.os-tabs button.active{background:#18323d;border-color:var(--blue);color:#fff}
+textarea.ini-box{min-height:420px;font:12px/1.55 ui-monospace,monospace;background:var(--table-bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;width:100%;resize:vertical}
+.pass-wrap{display:flex;gap:6px;align-items:center}
+.pass-wrap input{flex:1}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:680px){
+  .shell{grid-template-columns:1fr}
+  .side{padding:10px;border-right:0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;overflow:auto;gap:3px}
+  .nav button{white-space:nowrap;padding:8px}
+  .sidefoot{display:none}
+  .main{padding:18px 14px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .fields{grid-template-columns:1fr}
+  .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div><strong>DM32 HOTSPOT</strong><small data-i18n="brandSub">Administrador MMDVM</small></div>
+    </div>
+    <nav class="nav">
+      <button class="active" data-page="inicio"><span class="ico">◈</span> <span data-i18n="navHome">Inicio</span></button>
+      <button data-page="radio"><span class="ico">⌁</span> <span data-i18n="navRadio">Radio / USB</span></button>
+      <button data-page="general"><span class="ico">▦</span> <span data-i18n="navGeneral">Estación y módem</span></button>
+      <button data-page="dmr"><span class="ico">◉</span> <span data-i18n="navDmr">Protocolos y Red</span></button>
+      <button data-page="ini"><span class="ico">▤</span> <span data-i18n="navIni">Archivo INI</span></button>
+      <button data-page="perfiles"><span class="ico">◫</span> <span data-i18n="navProfiles">Perfiles</span></button>
+      <button data-page="logs"><span class="ico">≋</span> <span data-i18n="navLogs">Registros</span></button>
+      <button data-page="diagnostico"><span class="ico">⌕</span> <span data-i18n="navDiag">Diagnóstico</span></button>
+    </nav>
+    <div class="sidefoot">
+      <button id="downloadOffline" class="small" data-i18n="btnOffline">⬇ Descargar versión offline</button>
+      <div>Multiplataforma · Win / Mac / Linux<br>Online &amp; Offline · MMDVMHost</div>
+      <div>Realizado por Leandro Pena (<a href="https://www.qrz.com/db/LU3EEW" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">LU3EEW</a>)</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">Centro de control</div>
+        <h1 id="title">Panel del hotspot</h1>
+        <div class="subtitle" data-i18n="subtitle">Baofeng DM-32UV · módem MMDVM multiprotocolo</div>
+      </div>
+      <div class="topbadges">
+        <div class="badge" title="Idioma / Language">🌐
+          <select id="langSelect">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="it">Italiano</option>
+          </select>
+        </div>
+        <button id="themeToggle" class="small" title="Cambiar tema claro/oscuro">☀️ Claro</button>
+        <div class="badge" id="modeBadge"><i class="dot warn" id="modedot"></i><span id="modetext">Comprobando modo…</span></div>
+        <div class="badge"><i class="dot warn" id="topdot"></i><span id="topstate">Detenido</span></div>
+      </div>
+    </header>
+
+    <!-- INICIO -->
+    <section id="page-inicio">
+      <div class="legend">
+        <span><i class="dot good"></i> <span data-i18n="legGood">Conectado / Activo</span></span>
+        <span><i class="dot warn"></i> <span data-i18n="legWarn">Detenido / En espera</span></span>
+        <span><i class="dot bad"></i> <span data-i18n="legBad">Desconectado / Atención</span></span>
+      </div>
+      <div class="grid cards">
+        <article class="card">
+          <div class="label" data-i18n="cardHost">Hotspot / MMDVMHost</div>
+          <div class="value statusline"><i class="dot warn" id="hostdot"></i><span id="hoststate">Detenido</span></div>
+          <div class="hint" id="uptime">Sin sesión activa</div>
+        </article>
+        <article class="card">
+          <div class="label" data-i18n="cardRadio">Radio / cable USB</div>
+          <div class="value statusline"><i class="dot bad" id="radiodot"></i><span id="dashport">Desconectado</span></div>
+          <div class="hint" id="radiostate">Cable desconectado</div>
+        </article>
+        <article class="card">
+          <div class="label" data-i18n="cardNet">Red digital</div>
+          <div class="value statusline"><i class="dot bad" id="netdot"></i><span id="networkstate">Desconectada</span></div>
+          <div class="hint" id="nethint">Habilita DMR / gateway y verifica</div>
+        </article>
+        <article class="card">
+          <div class="label" data-i18n="cardStation">Estación</div>
+          <div class="value statusline"><i class="dot warn" id="stationdot"></i><span id="callsign">Sin configurar</span></div>
+          <div class="hint" id="stationid">DMR ID —</div>
+        </article>
+      </div>
+
+      <div class="grid two">
+        <section class="section">
+          <div class="sectionhead">
+            <div>
+              <h2 data-i18n="ctrlTitle">Control del hotspot</h2>
+              <div class="hint" data-i18n="ctrlHint">Primero conecta el cable USB y luego inicia/conecta el hotspot.</div>
+            </div>
+            <span class="tag" id="simtag">HARDWARE</span>
+          </div>
+          <div class="controls">
+            <button id="gotoRadio" data-i18n="btnGotoRadio">⌁ &nbsp; IR A RADIO / CONECTAR CABLE</button>
+            <button class="primary" id="start" data-i18n="btnStart">⚡ &nbsp; CONECTAR HOTSPOT</button>
+            <button id="stop" data-i18n="btnStop">■ &nbsp; DETENER</button>
+            <button id="restart" data-i18n="btnRestart">↻ &nbsp; REINICIAR</button>
+          </div>
+          <p class="hint" style="margin-top:10px" data-i18n="radioModeHint">En el DM-32UV selecciona <strong>General options → Hotspot → MMDVM</strong> antes de conectar el hotspot.</p>
+        </section>
+
+        <section class="section">
+          <div class="sectionhead"><h2 data-i18n="activeParams">Parámetros activos</h2><button data-jump="dmr" class="small" data-i18n="btnEdit">Editar</button></div>
+          <div class="row"><span class="label" data-i18n="lblSimplex">Frecuencia simplex</span><strong id="freq">—</strong></div>
+          <div class="row" style="margin-top:10px"><span class="label">Color Code (DMR)</span><strong id="cc">—</strong></div>
+          <div class="row" style="margin-top:10px"><span class="label" data-i18n="lblProtos">Protocolos habilitados</span><strong id="activeProtos">DMR</strong></div>
+        </section>
+      </div>
+
+      <section class="section">
+        <div class="sectionhead">
+          <div>
+            <h2 data-i18n="recentAct">Actividad reciente</h2>
+            <div class="hint" id="radioIdStatus">Base RadioID: usando prefijos de país (pulsa Actualizar para descargar user.csv).</div>
+          </div>
+          <div class="controls">
+            <button id="updateRadioIdHome" class="small">↻ Actualizar RadioID (user.csv)</button>
+            <button data-jump="logs" class="small" data-i18n="btnSeeAll">Ver tabla completa</button>
+          </div>
+        </div>
+        <div class="tablewrap mini">
+          <table>
+            <thead><tr><th data-i18n="thTime">Hora</th><th>ID</th><th data-i18n="thUser">Indicativo / Usuario</th><th data-i18n="thCountry">País</th><th data-i18n="thMode">Modo</th><th data-i18n="thDetail">Detalle / TG</th><th data-i18n="thState">Estado</th><th data-i18n="thMsg">Mensaje</th></tr></thead>
+            <tbody id="recentlogs"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- RADIO / USB -->
+    <section id="page-radio" class="hidden">
+      <section class="section">
+        <div class="sectionhead">
+          <div>
+            <h2 data-i18n="radioTitle">Conexión USB del DM-32UV (Windows, Mac y Linux)</h2>
+            <div class="hint" data-i18n="radioHint">Paso 1: Conecta el cable USB. Paso 2: Pulsa "Conectar Hotspot al radio" cuando quieras iniciar el módem con la frecuencia configurada.</div>
+          </div>
+          <div class="controls">
+            <button class="primary" id="webSerial" data-i18n="btnStep1Cable">⌁ 1. Conectar cable (Web Serial)</button>
+            <button class="primary" id="connectHotspotRadio" data-i18n="btnStep2Hotspot">⚡ 2. Conectar Hotspot al radio</button>
+            <button class="danger" id="webSerialDisconnect" data-i18n="btnDisconnectCable">⏏ Desconectar cable</button>
+            <button id="scan" data-i18n="btnScanPorts">⌕ Buscar puertos</button>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="field full">
+            <label data-i18n="lblDetectedPort">Puerto serie detectado</label>
+            <select id="port"><option value="">Sin seleccionar</option></select>
+            <small id="portmeta">Conectar el cable solo autoriza el puerto; el hotspot no se activa hasta que pulses "Conectar Hotspot al radio".</small>
+          </div>
+          <div class="card"><div class="label" data-i18n="lblCablePerm">Estado del cable / Permisos</div><div class="value" id="portperm">—</div></div>
+          <div class="card"><div class="label" data-i18n="lblModemBusy">Hotspot / Módem</div><div class="value" id="portbusy">—</div></div>
+        </div>
+
+        <div class="sectionfoot">
+          <button class="primary" id="saveRadio" data-i18n="btnSavePort">Guardar puerto</button>
+          <button id="discardRadio" data-i18n="btnDiscard">Descartar</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="osGuideTitle">Guía de conexión por sistema operativo</h2><div class="hint" data-i18n="osGuideHint">Recomendaciones para Windows, macOS y Linux.</div></div></div>
+        <div class="os-tabs">
+          <button type="button" data-os="win">Windows</button>
+          <button type="button" data-os="mac">macOS</button>
+          <button type="button" data-os="lin">Linux</button>
+        </div>
+        <div id="os-win" class="note info hidden"><strong>Windows:</strong> Conecta el cable USB de programación. Verifica el número de puerto (<code>COM3</code>, <code>COM4</code>, etc.) en el Administrador de dispositivos → Puertos (COM y LPT). Cierra OpenDMR CPS antes de iniciar MMDVMHost.</div>
+        <div id="os-mac" class="note info hidden"><strong>macOS:</strong> Usa el dispositivo <code>/dev/cu.usbserial-*</code> o <code>/dev/cu.usbmodem*</code> (preferible sobre <code>tty.*</code>). Si no aparece, instala el driver USB-Serial (CH340/CP210x/FTDI) o usa Chrome/Edge con Web Serial.</div>
+        <div id="os-lin" class="note info hidden"><strong>Linux (Ubuntu, Debian, Fedora, Arch, etc.):</strong> El cable aparece como <code>/dev/ttyUSB0</code> o <code>/dev/ttyACM0</code>. Asegúrate de pertenecer al grupo <code>dialout</code> (Ubuntu/Debian/Fedora) o <code>uucp</code> (Arch) y cierra ModemManager o el CPS si ocupa el puerto.</div>
+      </section>
+    </section>
+
+    <!-- ESTACION Y MODEM -->
+    <section id="page-general" class="hidden">
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="stTitle">Estación e instalación</h2><div class="hint" data-i18n="stHint">Identidad del hotspot, frecuencia simplex y rutas locales.</div></div></div>
+        <div class="fields">
+          <div class="field"><label>Callsign</label><input id="Callsign" placeholder="LU3EEW" maxlength="10"></div>
+          <div class="field"><label>DMR ID</label><input id="Id" inputmode="numeric" placeholder="7220001"></div>
+          <div class="field"><label data-i18n="lblRxFreq">Frecuencia RX (MHz)</label><input id="rxmhz" placeholder="438.800000"><small>Sincronizada con Protocolos y Red y enviada al handy.</small></div>
+          <div class="field"><label data-i18n="lblTxFreq">Frecuencia TX (MHz)</label><input id="txmhz" placeholder="438.800000" disabled><small>Simplex para DM-32UV (igual a RX).</small></div>
+          <div class="field"><label>Timeout (s)</label><input id="Timeout" type="number" min="1" max="3600"></div>
+          <div class="field"><label data-i18n="lblExe">Ejecutable MMDVMHost (solo modo local)</label><input id="exe" placeholder="C:\MMDVMHost\MMDVMHost.exe o /usr/local/bin/MMDVMHost"></div>
+          <div class="field full"><label data-i18n="lblIniPath">Ruta del archivo INI (solo modo local)</label><input id="configpath" placeholder="Ruta local administrada"></div>
+        </div>
+        <div class="sectionfoot">
+          <button class="primary" data-save-section="general" data-i18n="btnSaveSection">Guardar esta sección</button>
+          <button data-discard-section="general" data-i18n="btnDiscard">Descartar cambios</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="modemTitle">Parámetros del módem</h2><div class="hint" data-i18n="modemHint">Ajustes UART y niveles de modulación en MMDVMHost.</div></div></div>
+        <div class="fields">
+          <div class="field"><label data-i18n="lblUartSpeed">Velocidad UART</label><select id="UARTSpeed"><option>115200</option><option>230400</option><option>460800</option></select><small>OpenDMR: 115200, 8N1.</small></div>
+          <div class="field"><label>TX Delay (ms)</label><input id="TXDelay" type="number"></div>
+          <div class="field"><label>RX Level</label><input id="RXLevel" type="number"></div>
+          <div class="field"><label>TX Level</label><input id="TXLevel" type="number"></div>
+          <div class="field"><label>RF Level</label><input id="RFLevel" type="number"></div>
+          <div class="field"><label>TX Invert</label><select id="TXInvert"><option value="1">TXInvert=1</option><option value="0">TXInvert=0</option></select></div>
+        </div>
+        <div class="sectionfoot">
+          <button class="primary" data-save-section="modem" data-i18n="btnSaveSection">Guardar esta sección</button>
+          <button data-discard-section="modem" data-i18n="btnDiscard">Descartar cambios</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- PROTOCOLOS Y RED -->
+    <section id="page-dmr" class="hidden">
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="dmrTitle">DMR y Frecuencia del Handy</h2><div class="hint" data-i18n="dmrHint">La frecuencia configurada aquí se envía directamente al DM-32UV al conectar el hotspot.</div></div></div>
+        <div class="fields">
+          <div class="field"><label><input id="dmrenable" type="checkbox" checked> <span data-i18n="lblEnableDmr">Activar DMR</span></label></div>
+          <div class="field"><label data-i18n="lblHotspotFreq">Frecuencia simplex del Hotspot (MHz)</label><input id="dmrFreqMhz" placeholder="438.800000"><small data-i18n="hintHotspotFreq">Se sincroniza con Estación y módem y se programa en el handy (en lugar de 430.000).</small></div>
+          <div class="field"><label>Color Code (0–15)</label><input id="ColorCode" type="number" min="0" max="15"></div>
+          <div class="field"><label>Call Hang (s)</label><input id="CallHang" type="number"></div>
+          <div class="field"><label>TX Hang (s)</label><input id="TXHang" type="number"></div>
+          <div class="field"><label><input id="Slot1" type="checkbox" checked> Slot 1</label><br><label><input id="Slot2" type="checkbox" checked> Slot 2</label></div>
+        </div>
+        <div class="sectionfoot">
+          <button class="primary" data-save-section="dmr" data-i18n="btnSaveSection">Guardar esta sección</button>
+          <button data-discard-section="dmr" data-i18n="btnDiscard">Descartar cambios</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="otherProtosTitle">Otros protocolos digitales (D-Star, YSF, M17, P25, NXDN)</h2><div class="hint" data-i18n="otherProtosHint">Configuración estilo Pi-Star para multiprotocolo en MMDVMHost y sus gateways.</div></div></div>
+        <div class="proto-grid">
+          <div class="proto-card">
+            <label class="head"><span>D-Star</span><input id="protoDstar" type="checkbox"></label>
+            <div class="field"><label>Módulo</label><select id="dstarModule"><option value="C">C (UHF)</option><option value="B">B (VHF)</option><option value="A">A</option></select></div>
+            <div class="field"><label>Gateway (ircDDBGateway)</label><input id="dstarGw" placeholder="127.0.0.1"></div>
+            <div class="field"><label>Puerto</label><input id="dstarPort" type="number" placeholder="20010"></div>
+          </div>
+          <div class="proto-card">
+            <label class="head"><span>YSF (System Fusion / C4FM)</span><input id="protoYsf" type="checkbox"></label>
+            <div class="field"><label><input id="ysfLowDev" type="checkbox"> Low Deviation</label></div>
+            <div class="field"><label>Gateway (YSFGateway)</label><input id="ysfGw" placeholder="127.0.0.1"></div>
+            <div class="field"><label>Puerto</label><input id="ysfPort" type="number" placeholder="4200"></div>
+          </div>
+          <div class="proto-card">
+            <label class="head"><span>M17</span><input id="protoM17" type="checkbox"></label>
+            <div class="field"><label>CAN (0–15)</label><input id="m17Can" type="number" min="0" max="15" placeholder="0"></div>
+            <div class="field"><label>Gateway (M17Gateway)</label><input id="m17Gw" placeholder="127.0.0.1"></div>
+            <div class="field"><label>Puerto</label><input id="m17Port" type="number" placeholder="17010"></div>
+          </div>
+          <div class="proto-card">
+            <label class="head"><span>P25</span><input id="protoP25" type="checkbox"></label>
+            <div class="field"><label>NAC</label><input id="p25Nac" type="number" placeholder="293"></div>
+            <div class="field"><label>Gateway (P25Gateway)</label><input id="p25Gw" placeholder="127.0.0.1"></div>
+            <div class="field"><label>Puerto</label><input id="p25Port" type="number" placeholder="42020"></div>
+          </div>
+          <div class="proto-card">
+            <label class="head"><span>NXDN</span><input id="protoNxdn" type="checkbox"></label>
+            <div class="field"><label>RAN</label><input id="nxdnRan" type="number" min="0" max="63" placeholder="1"></div>
+            <div class="field"><label>Gateway (NXDNGateway)</label><input id="nxdnGw" placeholder="127.0.0.1"></div>
+            <div class="field"><label>Puerto</label><input id="nxdnPort" type="number" placeholder="14021"></div>
+          </div>
+        </div>
+        <div class="sectionfoot">
+          <button class="primary" data-save-section="protos">Guardar protocolos</button>
+          <button data-discard-section="protos">Descartar cambios</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sectionhead">
+          <div>
+            <h2 data-i18n="bmNetTitle">Red DMR / BrandMeister</h2>
+            <div class="hint" data-i18n="bmNetHint">Ingresa tus credenciales de BrandMeister SelfCare, busca servidores o agrega direcciones manualmente.</div>
+          </div>
+          <button id="bmFetch" class="small" data-i18n="btnBmRefresh">↻ Actualizar lista BrandMeister</button>
+        </div>
+        <div class="proto-card" style="border-color:var(--accent);margin-bottom:14px">
+          <div class="row">
+            <strong style="color:var(--accent)" data-i18n="bmCredTitle">🔐 Credenciales BrandMeister SelfCare (Hotspot Security)</strong>
+            <a href="https://brandmeister.network/?page=selfcare" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:12px">SelfCare ↗</a>
+          </div>
+          <div class="fields">
+            <div class="field"><label data-i18n="lblBmId">DMR ID (BrandMeister)</label><input id="bmDmrId" inputmode="numeric" placeholder="7220001"><small data-i18n="hintBmId">Sincronizado con el ID de tu estación.</small></div>
+            <div class="field">
+              <label data-i18n="lblBmPass">Contraseña BrandMeister SelfCare (Hotspot Security)</label>
+              <div class="pass-wrap">
+                <input id="bmSelfCarePass" type="password" placeholder="Contraseña de SelfCare">
+                <button type="button" id="toggleBmPass" class="small" title="Mostrar/ocultar">👁</button>
+              </div>
+              <small data-i18n="hintBmPass">Se guarda localmente con seguridad (nunca se muestra en logs).</small>
+            </div>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="field"><label><input id="netenable" type="checkbox"> <span data-i18n="lblNetEnable">Habilitar conexión a red DMR</span></label></div>
+          <div class="field"><label data-i18n="lblBmSearch">Buscar maestro BrandMeister</label><input id="bmSearch" placeholder="Argentina, 7221, Spain, US…"></div>
+          <div class="field full">
+            <div class="bm-list" id="bmList"></div>
+          </div>
+          <div class="field"><label>GatewayAddress / Host</label><input id="GatewayAddress" placeholder="127.0.0.1 o 7221.master.brandmeister.network"></div>
+          <div class="field"><label>GatewayPort</label><input id="GatewayPort" type="number" placeholder="62031"></div>
+          <div class="field"><label>Jitter (ms)</label><input id="Jitter" type="number"></div>
+          <div class="field"><label>LocalPort</label><input id="LocalPort" type="number" placeholder="62032"></div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+          <div class="label" style="margin-bottom:8px" data-i18n="lblManualBm">Agregar servidor manual (BrandMeister / DMRGateway / privado)</div>
+          <div class="fields">
+            <div class="field"><input id="customBmName" placeholder="Nombre (ej: BM Argentina 7221)"></div>
+            <div class="field"><input id="customBmHost" placeholder="Dirección / Host (ej: 7221.master.brandmeister.network)"></div>
+            <div class="field"><input id="customBmPort" type="number" placeholder="Puerto (ej: 62031)" value="62031"></div>
+            <div class="field"><button type="button" id="addCustomBm" data-i18n="btnAddManualBm">+ Agregar a mi lista</button></div>
+          </div>
+        </div>
+
+        <div class="sectionfoot">
+          <button class="primary" data-save-section="network" data-i18n="btnSaveSection">Guardar esta sección</button>
+          <button data-discard-section="network" data-i18n="btnDiscard">Descartar cambios</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ARCHIVO INI GRAFICO -->
+    <section id="page-ini" class="hidden">
+      <section class="section">
+        <div class="sectionhead">
+          <div>
+            <h2 data-i18n="iniTitle">Editor y vista gráfica de MMDVMHost.ini</h2>
+            <div class="hint" data-i18n="iniHint">Visualiza, edita, importa o descarga tu archivo INI completo.</div>
+          </div>
+          <div class="controls">
+            <button id="iniRefresh" class="small" data-i18n="btnIniRegen">↻ Regenerar desde formularios</button>
+            <button id="iniDownload" class="small" data-i18n="btnIniDown">⬇ Descargar MMDVM.ini</button>
+            <label><button type="button" id="iniImportBtn" class="small" data-i18n="btnIniImp">⬆ Importar .ini</button><input id="iniImportFile" type="file" accept=".ini,.cfg,.txt" hidden></label>
+          </div>
+        </div>
+        <div class="field">
+          <textarea id="iniEditor" class="ini-box" spellcheck="false"></textarea>
+        </div>
+        <div class="sectionfoot">
+          <button class="primary" id="saveIni" data-i18n="btnSaveIni">Aplicar y guardar INI</button>
+          <button id="discardIni" data-i18n="btnDiscard">Descartar cambios</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- PERFILES -->
+    <section id="page-perfiles" class="hidden">
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="profTitle">Perfiles locales</h2><div class="hint" data-i18n="profHint">Guarda, restaura o exporta configuraciones completas (funciona online y offline).</div></div></div>
+        <div class="fields">
+          <div class="field"><label data-i18n="lblProfName">Nombre del perfil</label><input id="profilename" placeholder="Mi hotspot"></div>
+          <div class="field"><label data-i18n="lblProfSaved">Perfiles guardados</label><select id="profiles"></select></div>
+        </div>
+        <div class="controls" style="margin-top:14px">
+          <button class="primary" id="profileSave" data-i18n="btnProfSave">Guardar perfil actual</button>
+          <button id="profileLoad" data-i18n="btnProfLoad">Restaurar perfil seleccionado</button>
+          <button id="profileExport" data-i18n="btnProfExp">Exportar JSON</button>
+          <label><button type="button" id="importBtn" data-i18n="btnProfImp">Importar JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></label>
+        </div>
+      </section>
+    </section>
+
+    <!-- REGISTROS -->
+    <section id="page-logs" class="hidden">
+      <section class="section">
+        <div class="sectionhead">
+          <div><h2 data-i18n="logsTitle">Registros de actividad detallados</h2><div class="hint" data-i18n="logsHint">ID, indicativo, bandera del país, modo utilizado y base de usuarios radioid.net/static/user.csv.</div></div>
+          <div class="controls">
+            <button id="updateRadioId" class="small">↻ Actualizar RadioID (user.csv)</button>
+            <select id="filter">
+              <option value="all">Todas las categorías</option>
+              <option value="error">Errores</option>
+              <option value="mmdvmhost">MMDVMHost</option>
+              <option value="usb">USB / Serie</option>
+              <option value="sistema">Sistema</option>
+            </select>
+            <input id="search" placeholder="Buscar ID, callsign, país, modo…" style="background:var(--input-bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px">
+            <button id="clear" data-i18n="btnClear">Limpiar</button>
+            <button id="exportlogs">Exportar TXT</button>
+            <button id="exportcsv">Exportar CSV</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th data-i18n="thTime">Hora</th><th>ID</th><th data-i18n="thUser">Indicativo / Usuario</th><th data-i18n="thCountry">País</th><th data-i18n="thMode">Modo</th><th data-i18n="thDetail">Detalle / TG</th><th data-i18n="thState">Estado</th><th data-i18n="thMsg">Mensaje</th></tr></thead>
+            <tbody id="logs"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- DIAGNOSTICO -->
+    <section id="page-diagnostico" class="hidden">
+      <section class="section">
+        <div class="sectionhead"><div><h2 data-i18n="diagTitle">Diagnóstico</h2><div class="hint" data-i18n="diagHint">Comprueba configuración, puerto serie, permisos y estado del host.</div></div><button id="diagrefresh" data-i18n="btnDiagRun">Ejecutar diagnóstico</button></div>
+        <div class="checks" id="checks"></div>
+        <div class="note" style="margin-top:16px">Secuencia recomendada: en el DM-32UV activa <strong>General options → Hotspot → MMDVM</strong>, conecta el cable USB, verifica la frecuencia y pulsa <strong>Conectar Hotspot</strong>.</div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modal" class="modalback hidden">
+  <div class="modal">
+    <h2>Confirmar conexión del hotspot</h2>
+    <p>Al conectar el hotspot, el DM-32UV recibirá la frecuencia configurada y podrá transmitir RF. Verifica frecuencia, Color Code y normativa local.</p>
+    <div class="controls">
+      <button id="confirmStart" class="primary">Conectar Hotspot</button>
+      <button id="cancelStart">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const STORAGE_CFG='dm32_config_v2', STORAGE_PROFILES='dm32_profiles_v2', STORAGE_BM='dm32_bm_custom_v1', STORAGE_LOGS='dm32_logs_v2', STORAGE_PASS='dm32_bm_pass_v1', STORAGE_THEME='dm32_theme_v1', STORAGE_LANG='dm32_lang_v1';
+
+const I18N={
+  es:{
+    brandSub:'Administrador MMDVM',navHome:'Inicio',navRadio:'Radio / USB',navGeneral:'Estación y módem',navDmr:'Protocolos y Red',navIni:'Archivo INI',navProfiles:'Perfiles',navLogs:'Registros',navDiag:'Diagnóstico',
+    btnOffline:'⬇ Descargar versión offline',eyebrow:'Centro de control',subtitle:'Baofeng DM-32UV · módem MMDVM multiprotocolo',
+    legGood:'Conectado / Activo',legWarn:'Detenido / En espera',legBad:'Desconectado / Atención',
+    cardHost:'Hotspot / MMDVMHost',cardRadio:'Radio / cable USB',cardNet:'Red digital',cardStation:'Estación',
+    ctrlTitle:'Control del hotspot',ctrlHint:'Primero conecta el cable USB y luego inicia/conecta el hotspot.',
+    btnGotoRadio:'⌁   IR A RADIO / CONECTAR CABLE',btnStart:'⚡   CONECTAR HOTSPOT',btnStop:'■   DETENER',btnRestart:'↻   REINICIAR',
+    activeParams:'Parámetros activos',btnEdit:'Editar',lblSimplex:'Frecuencia simplex',lblProtos:'Protocolos habilitados',recentAct:'Actividad reciente',btnSeeAll:'Ver tabla completa',
+    thTime:'Hora',thUser:'Indicativo / Usuario',thCountry:'País',thMode:'Modo',thDetail:'Detalle / TG',thState:'Estado',thMsg:'Mensaje',
+    radioTitle:'Conexión USB del DM-32UV (Windows, Mac y Linux)',radioHint:'Paso 1: Conecta el cable USB. Paso 2: Pulsa "Conectar Hotspot al radio" cuando quieras iniciar el módem con la frecuencia configurada.',
+    btnStep1Cable:'⌁ 1. Conectar cable (Web Serial)',btnStep2Hotspot:'⚡ 2. Conectar Hotspot al radio',btnDisconnectCable:'⏏ Desconectar cable',btnScanPorts:'⌕ Buscar puertos',
+    lblDetectedPort:'Puerto serie detectado',lblCablePerm:'Estado del cable / Permisos',lblModemBusy:'Hotspot / Módem',btnSavePort:'Guardar puerto',btnDiscard:'Descartar cambios',btnSaveSection:'Guardar esta sección',
+    osGuideTitle:'Guía de conexión por sistema operativo',osGuideHint:'Recomendaciones para Windows, macOS y Linux.',
+    stTitle:'Estación e instalación',stHint:'Identidad del hotspot, frecuencia simplex y rutas locales.',lblRxFreq:'Frecuencia RX (MHz)',lblTxFreq:'Frecuencia TX (MHz)',lblExe:'Ejecutable MMDVMHost (solo modo local)',lblIniPath:'Ruta del archivo INI (solo modo local)',
+    modemTitle:'Parámetros del módem',modemHint:'Ajustes UART y niveles de modulación en MMDVMHost.',lblUartSpeed:'Velocidad UART',
+    dmrTitle:'DMR y Frecuencia del Handy',dmrHint:'La frecuencia configurada aquí se envía directamente al DM-32UV al conectar el hotspot.',lblEnableDmr:'Activar DMR',lblHotspotFreq:'Frecuencia simplex del Hotspot (MHz)',hintHotspotFreq:'Se sincroniza con Estación y módem y se programa en el handy (en lugar de 430.000).',
+    otherProtosTitle:'Otros protocolos digitales (D-Star, YSF, M17, P25, NXDN)',otherProtosHint:'Configuración estilo Pi-Star para multiprotocolo en MMDVMHost y sus gateways.',
+    bmNetTitle:'Red DMR / BrandMeister',bmNetHint:'Ingresa tus credenciales de BrandMeister SelfCare, busca servidores o agrega direcciones manualmente.',btnBmRefresh:'↻ Actualizar lista BrandMeister',
+    bmCredTitle:'🔐 Credenciales BrandMeister SelfCare (Hotspot Security)',lblBmId:'DMR ID (BrandMeister)',hintBmId:'Sincronizado con el ID de tu estación.',lblBmPass:'Contraseña BrandMeister SelfCare (Hotspot Security)',hintBmPass:'Se guarda localmente con seguridad (nunca se muestra en logs).',
+    lblNetEnable:'Habilitar conexión a red DMR',lblBmSearch:'Buscar maestro BrandMeister',lblManualBm:'Agregar servidor manual (BrandMeister / DMRGateway / privado)',btnAddManualBm:'+ Agregar a mi lista',
+    iniTitle:'Editor y vista gráfica de MMDVMHost.ini',iniHint:'Visualiza, edita, importa o descarga tu archivo INI completo.',btnIniRegen:'↻ Regenerar desde formularios',btnIniDown:'⬇ Descargar MMDVM.ini',btnIniImp:'⬆ Importar .ini',btnSaveIni:'Aplicar y guardar INI',
+    profTitle:'Perfiles locales',profHint:'Guarda, restaura o exporta configuraciones completas (funciona online y offline).',lblProfName:'Nombre del perfil',lblProfSaved:'Perfiles guardados',btnProfSave:'Guardar perfil actual',btnProfLoad:'Restaurar perfil seleccionado',btnProfExp:'Exportar JSON',btnProfImp:'Importar JSON',
+    logsTitle:'Registros de actividad detallados',logsHint:'ID, indicativo, bandera del país, modo utilizado y base de usuarios radioid.net/static/user.csv.',btnClear:'Limpiar',
+    diagTitle:'Diagnóstico',diagHint:'Comprueba configuración, puerto serie, permisos y estado del host.',btnDiagRun:'Ejecutar diagnóstico',
+    titles:{inicio:'Panel del hotspot',radio:'Radio / conexión USB',general:'Estación y módem',dmr:'Protocolos y Red',ini:'Archivo INI gráfico',perfiles:'Perfiles',logs:'Registros de actividad',diagnostico:'Diagnóstico'}
+  },
+  en:{
+    brandSub:'MMDVM Manager',navHome:'Dashboard',navRadio:'Radio / USB',navGeneral:'Station & Modem',navDmr:'Protocols & Net',navIni:'INI File',navProfiles:'Profiles',navLogs:'Activity Logs',navDiag:'Diagnostics',
+    btnOffline:'⬇ Download offline version',eyebrow:'Control Center',subtitle:'Baofeng DM-32UV · multiprotocol MMDVM modem',
+    legGood:'Connected / Active',legWarn:'Stopped / Standby',legBad:'Disconnected / Attention',
+    cardHost:'Hotspot / MMDVMHost',cardRadio:'Radio / USB Cable',cardNet:'Digital Network',cardStation:'Station',
+    ctrlTitle:'Hotspot Control',ctrlHint:'First connect the USB cable, then start/connect the hotspot.',
+    btnGotoRadio:'⌁   GO TO RADIO / CONNECT CABLE',btnStart:'⚡   CONNECT HOTSPOT',btnStop:'■   STOP',btnRestart:'↻   RESTART',
+    activeParams:'Active Parameters',btnEdit:'Edit',lblSimplex:'Simplex Frequency',lblProtos:'Enabled Protocols',recentAct:'Recent Activity',btnSeeAll:'View full table',
+    thTime:'Time',thUser:'Callsign / User',thCountry:'Country',thMode:'Mode',thDetail:'Detail / TG',thState:'Status',thMsg:'Message',
+    radioTitle:'DM-32UV USB Connection (Windows, Mac & Linux)',radioHint:'Step 1: Connect the USB cable. Step 2: Click "Connect Hotspot to Radio" to start the modem with the configured frequency.',
+    btnStep1Cable:'⌁ 1. Connect Cable (Web Serial)',btnStep2Hotspot:'⚡ 2. Connect Hotspot to Radio',btnDisconnectCable:'⏏ Disconnect Cable',btnScanPorts:'⌕ Scan Ports',
+    lblDetectedPort:'Detected Serial Port',lblCablePerm:'Cable Status / Permissions',lblModemBusy:'Hotspot / Modem',btnSavePort:'Save Port',btnDiscard:'Discard Changes',btnSaveSection:'Save this section',
+    osGuideTitle:'OS Connection Guide',osGuideHint:'Recommendations for Windows, macOS, and Linux.',
+    stTitle:'Station & Installation',stHint:'Hotspot identity, simplex frequency, and local paths.',lblRxFreq:'RX Frequency (MHz)',lblTxFreq:'TX Frequency (MHz)',lblExe:'MMDVMHost Executable (local mode only)',lblIniPath:'INI File Path (local mode only)',
+    modemTitle:'Modem Parameters',modemHint:'UART settings and modulation levels in MMDVMHost.',lblUartSpeed:'UART Speed',
+    dmrTitle:'DMR & Handheld Frequency',dmrHint:'The frequency set here is sent directly to the DM-32UV when connecting the hotspot.',lblEnableDmr:'Enable DMR',lblHotspotFreq:'Hotspot Simplex Frequency (MHz)',hintHotspotFreq:'Synced with Station & Modem and programmed into the handheld (replacing 430.000).',
+    otherProtosTitle:'Other Digital Protocols (D-Star, YSF, M17, P25, NXDN)',otherProtosHint:'Pi-Star style multiprotocol configuration for MMDVMHost and gateways.',
+    bmNetTitle:'DMR Network / BrandMeister',bmNetHint:'Enter your BrandMeister SelfCare credentials, search servers, or add hosts manually.',btnBmRefresh:'↻ Refresh BrandMeister List',
+    bmCredTitle:'🔐 BrandMeister SelfCare Credentials (Hotspot Security)',lblBmId:'DMR ID (BrandMeister)',hintBmId:'Synced with your Station ID.',lblBmPass:'BrandMeister SelfCare Password (Hotspot Security)',hintBmPass:'Stored securely locally (never shown in logs).',
+    lblNetEnable:'Enable DMR Network Connection',lblBmSearch:'Search BrandMeister Master',lblManualBm:'Add Manual Server (BrandMeister / DMRGateway / private)',btnAddManualBm:'+ Add to my list',
+    iniTitle:'Graphical MMDVMHost.ini Editor',iniHint:'View, edit, import, or download your complete INI file.',btnIniRegen:'↻ Regenerate from forms',btnIniDown:'⬇ Download MMDVM.ini',btnIniImp:'⬆ Import .ini',btnSaveIni:'Apply & Save INI',
+    profTitle:'Local Profiles',profHint:'Save, restore, or export full configurations (works online & offline).',lblProfName:'Profile Name',lblProfSaved:'Saved Profiles',btnProfSave:'Save Current Profile',btnProfLoad:'Restore Selected Profile',btnProfExp:'Export JSON',btnProfImp:'Import JSON',
+    logsTitle:'Detailed Activity Logs',logsHint:'ID, callsign, country flag, mode used, and radioid.net/static/user.csv database.',btnClear:'Clear',
+    diagTitle:'Diagnostics',diagHint:'Check configuration, serial port, permissions, and host status.',btnDiagRun:'Run Diagnostics',
+    titles:{inicio:'Hotspot Dashboard',radio:'Radio / USB Connection',general:'Station & Modem',dmr:'Protocols & Network',ini:'Graphical INI Editor',perfiles:'Profiles',logs:'Activity Logs',diagnostico:'Diagnostics'}
+  },
+  pt:{
+    brandSub:'Gerenciador MMDVM',navHome:'Início',navRadio:'Rádio / USB',navGeneral:'Estação e Modem',navDmr:'Protocolos e Rede',navIni:'Arquivo INI',navProfiles:'Perfis',navLogs:'Registros',navDiag:'Diagnóstico',
+    btnOffline:'⬇ Baixar versão offline',eyebrow:'Centro de Controle',subtitle:'Baofeng DM-32UV · modem MMDVM multiprotocolo',
+    legGood:'Conectado / Ativo',legWarn:'Parado / Em espera',legBad:'Desconectado / Atenção',
+    cardHost:'Hotspot / MMDVMHost',cardRadio:'Rádio / Cabo USB',cardNet:'Rede Digital',cardStation:'Estação',
+    ctrlTitle:'Controle do Hotspot',ctrlHint:'Primeiro conecte o cabo USB e depois conecte o hotspot.',
+    btnGotoRadio:'⌁   IR PARA RÁDIO / CONECTAR CABO',btnStart:'⚡   CONECTAR HOTSPOT',btnStop:'■   PARAR',btnRestart:'↻   REINICIAR',
+    activeParams:'Parâmetros Ativos',btnEdit:'Editar',lblSimplex:'Frequência Simplex',lblProtos:'Protocolos Habilitados',recentAct:'Atividade Recente',btnSeeAll:'Ver tabela completa',
+    thTime:'Hora',thUser:'Indicativo / Usuário',thCountry:'País',thMode:'Modo',thDetail:'Detalhe / TG',thState:'Estado',thMsg:'Mensagem',
+    radioTitle:'Conexão USB do DM-32UV (Windows, Mac e Linux)',radioHint:'Passo 1: Conecte o cabo USB. Passo 2: Clique em "Conectar Hotspot ao rádio" para iniciar o modem.',
+    btnStep1Cable:'⌁ 1. Conectar cabo (Web Serial)',btnStep2Hotspot:'⚡ 2. Conectar Hotspot ao rádio',btnDisconnectCable:'⏏ Desconectar cabo',btnScanPorts:'⌕ Buscar portas',
+    lblDetectedPort:'Porta serial detectada',lblCablePerm:'Estado do cabo / Permissões',lblModemBusy:'Hotspot / Modem',btnSavePort:'Salvar porta',btnDiscard:'Descartar alterações',btnSaveSection:'Salvar esta seção',
+    osGuideTitle:'Guia de conexão por sistema operacional',osGuideHint:'Recomendações para Windows, macOS e Linux.',
+    stTitle:'Estação e instalação',stHint:'Identidade do hotspot, frequência simplex e caminhos locais.',lblRxFreq:'Frequência RX (MHz)',lblTxFreq:'Frequência TX (MHz)',lblExe:'Executável MMDVMHost (modo local)',lblIniPath:'Caminho do INI (modo local)',
+    modemTitle:'Parâmetros do Modem',modemHint:'Ajustes UART e níveis de modulação no MMDVMHost.',lblUartSpeed:'Velocidade UART',
+    dmrTitle:'DMR e Frequência do Rádio',dmrHint:'A frequência configurada aqui é enviada diretamente ao DM-32UV ao conectar o hotspot.',lblEnableDmr:'Ativar DMR',lblHotspotFreq:'Frequência simplex do Hotspot (MHz)',hintHotspotFreq:'Sincronizada com Estação e Modem e gravada no rádio.',
+    otherProtosTitle:'Outros protocolos digitais (D-Star, YSF, M17, P25, NXDN)',otherProtosHint:'Configuração estilo Pi-Star para multiprotocolo no MMDVMHost.',
+    bmNetTitle:'Rede DMR / BrandMeister',bmNetHint:'Insira suas credenciais do BrandMeister SelfCare, busque servidores ou adicione manualmente.',btnBmRefresh:'↻ Atualizar lista BrandMeister',
+    bmCredTitle:'🔐 Credenciais BrandMeister SelfCare (Hotspot Security)',lblBmId:'DMR ID (BrandMeister)',hintBmId:'Sincronizado com o ID da estação.',lblBmPass:'Senha BrandMeister SelfCare (Hotspot Security)',hintBmPass:'Salva localmente com segurança.',
+    lblNetEnable:'Habilitar conexão à rede DMR',lblBmSearch:'Buscar master BrandMeister',lblManualBm:'Adicionar servidor manual',btnAddManualBm:'+ Adicionar à lista',
+    iniTitle:'Editor gráfico de MMDVMHost.ini',iniHint:'Visualize, edite, importe ou baixe seu arquivo INI completo.',btnIniRegen:'↻ Regenerar dos formulários',btnIniDown:'⬇ Baixar MMDVM.ini',btnIniImp:'⬆ Importar .ini',btnSaveIni:'Aplicar e salvar INI',
+    profTitle:'Perfis locais',profHint:'Salve, restaure ou exporte configurações completas.',lblProfName:'Nome do perfil',lblProfSaved:'Perfis salvos',btnProfSave:'Salvar perfil atual',btnProfLoad:'Restaurar perfil',btnProfExp:'Exportar JSON',btnProfImp:'Importar JSON',
+    logsTitle:'Registros de atividade detalhados',logsHint:'ID, indicativo, bandeira do país, modo e base radioid.net/static/user.csv.',btnClear:'Limpar',
+    diagTitle:'Diagnóstico',diagHint:'Verifique configuração, porta serial, permissões e estado.',btnDiagRun:'Executar diagnóstico',
+    titles:{inicio:'Painel do Hotspot',radio:'Rádio / Conexão USB',general:'Estação e Modem',dmr:'Protocolos e Rede',ini:'Editor Gráfico INI',perfiles:'Perfis',logs:'Registros de Atividade',diagnostico:'Diagnóstico'}
+  },
+  de:{
+    brandSub:'MMDVM-Manager',navHome:'Startseite',navRadio:'Funkgerät / USB',navGeneral:'Station & Modem',navDmr:'Protokolle & Netz',navIni:'INI-Datei',navProfiles:'Profile',navLogs:'Protokolle',navDiag:'Diagnose',
+    btnOffline:'⬇ Offline-Version laden',eyebrow:'Kontrollzentrum',subtitle:'Baofeng DM-32UV · Multiprotokoll-MMDVM-Modem',
+    legGood:'Verbunden / Aktiv',legWarn:'Gestoppt / Bereit',legBad:'Getrennt / Achtung',
+    cardHost:'Hotspot / MMDVMHost',cardRadio:'Funkgerät / USB-Kabel',cardNet:'Digitalnetz',cardStation:'Station',
+    ctrlTitle:'Hotspot-Steuerung',ctrlHint:'Zuerst USB-Kabel verbinden, dann Hotspot verbinden.',
+    btnGotoRadio:'⌁   ZU FUNKGERÄT / KABEL VERBINDEN',btnStart:'⚡   HOTSPOT VERBINDEN',btnStop:'■   STOPPEN',btnRestart:'↻   NEUSTART',
+    activeParams:'Aktive Parameter',btnEdit:'Bearbeiten',lblSimplex:'Simplex-Frequenz',lblProtos:'Aktive Protokolle',recentAct:'Letzte Aktivität',btnSeeAll:'Vollständige Tabelle',
+    thTime:'Zeit',thUser:'Rufzeichen / Benutzer',thCountry:'Land',thMode:'Modus',thDetail:'Detail / TG',thState:'Status',thMsg:'Nachricht',
+    radioTitle:'DM-32UV USB-Verbindung (Windows, Mac & Linux)',radioHint:'Schritt 1: USB-Kabel verbinden. Schritt 2: "Hotspot mit Funkgerät verbinden" klicken.',
+    btnStep1Cable:'⌁ 1. Kabel verbinden (Web Serial)',btnStep2Hotspot:'⚡ 2. Hotspot verbinden',btnDisconnectCable:'⏏ Kabel trennen',btnScanPorts:'⌕ Ports suchen',
+    lblDetectedPort:'Erkannter serieller Port',lblCablePerm:'Kabelstatus / Berechtigungen',lblModemBusy:'Hotspot / Modem',btnSavePort:'Port speichern',btnDiscard:'Verwerfen',btnSaveSection:'Abschnitt speichern',
+    osGuideTitle:'Verbindungsanleitung nach Betriebssystem',osGuideHint:'Hinweise für Windows, macOS und Linux.',
+    stTitle:'Station & Installation',stHint:'Hotspot-Identität, Simplex-Frequenz und lokale Pfade.',lblRxFreq:'RX-Frequenz (MHz)',lblTxFreq:'TX-Frequenz (MHz)',lblExe:'MMDVMHost-Programm (lokal)',lblIniPath:'INI-Dateipfad (lokal)',
+    modemTitle:'Modem-Parameter',modemHint:'UART-Einstellungen und Modulationspegel.',lblUartSpeed:'UART-Baudrate',
+    dmrTitle:'DMR & Funkgerät-Frequenz',dmrHint:'Die hier eingestellte Frequenz wird beim Verbinden direkt an das DM-32UV gesendet.',lblEnableDmr:'DMR aktivieren',lblHotspotFreq:'Hotspot Simplex-Frequenz (MHz)',hintHotspotFreq:'Mit Station synchronisiert und ans Funkgerät gesendet.',
+    otherProtosTitle:'Weitere Digitalprotokolle (D-Star, YSF, M17, P25, NXDN)',otherProtosHint:'Pi-Star-ähnliche Multiprotokoll-Konfiguration für MMDVMHost.',
+    bmNetTitle:'DMR-Netzwerk / BrandMeister',bmNetHint:'BrandMeister SelfCare-Daten eingeben, Master suchen oder manuell hinzufügen.',btnBmRefresh:'↻ BrandMeister-Liste aktualisieren',
+    bmCredTitle:'🔐 BrandMeister SelfCare Zugangsdaten (Hotspot Security)',lblBmId:'DMR ID (BrandMeister)',hintBmId:'Mit Stations-ID synchronisiert.',lblBmPass:'BrandMeister SelfCare Passwort',hintBmPass:'Lokal sicher gespeichert.',
+    lblNetEnable:'DMR-Netzwerk aktivieren',lblBmSearch:'BrandMeister-Master suchen',lblManualBm:'Server manuell hinzufügen',btnAddManualBm:'+ Zur Liste hinzufügen',
+    iniTitle:'Grafischer MMDVMHost.ini-Editor',iniHint:'Vollständige INI-Datei ansehen, bearbeiten, importieren oder herunterladen.',btnIniRegen:'↻ Aus Formularen erzeugen',btnIniDown:'⬇ MMDVM.ini laden',btnIniImp:'⬆ .ini importieren',btnSaveIni:'INI anwenden & speichern',
+    profTitle:'Lokale Profile',profHint:'Konfigurationen speichern, wiederherstellen oder exportieren.',lblProfName:'Profilname',lblProfSaved:'Gespeicherte Profile',btnProfSave:'Profil speichern',btnProfLoad:'Profil laden',btnProfExp:'JSON exportieren',btnProfImp:'JSON importieren',
+    logsTitle:'Detailliertes Aktivitätsprotokoll',logsHint:'ID, Rufzeichen, Landesflagge, Modus und radioid.net/static/user.csv.',btnClear:'Leeren',
+    diagTitle:'Diagnose',diagHint:'Konfiguration, seriellen Port und Host-Status prüfen.',btnDiagRun:'Diagnose starten',
+    titles:{inicio:'Hotspot-Übersicht',radio:'Funkgerät / USB',general:'Station & Modem',dmr:'Protokolle & Netz',ini:'Grafischer INI-Editor',perfiles:'Profile',logs:'Aktivitätsprotokoll',diagnostico:'Diagnose'}
+  },
+  fr:{
+    brandSub:'Gestionnaire MMDVM',navHome:'Accueil',navRadio:'Radio / USB',navGeneral:'Station & Modem',navDmr:'Protocoles & Réseau',navIni:'Fichier INI',navProfiles:'Profils',navLogs:'Journaux',navDiag:'Diagnostic',
+    btnOffline:'⬇ Télécharger hors ligne',eyebrow:'Centre de contrôle',subtitle:'Baofeng DM-32UV · modem MMDVM multiprotocole',
+    legGood:'Connecté / Actif',legWarn:'Arrêté / En attente',legBad:'Déconnecté / Attention',
+    cardHost:'Hotspot / MMDVMHost',cardRadio:'Radio / Câble USB',cardNet:'Réseau numérique',cardStation:'Station',
+    ctrlTitle:'Contrôle du Hotspot',ctrlHint:'Connectez d’abord le câble USB, puis connectez le hotspot.',
+    btnGotoRadio:'⌁   ALLER À RADIO / CÂBLE',btnStart:'⚡   CONNECTER HOTSPOT',btnStop:'■   ARRÊTER',btnRestart:'↻   REDÉMARRER',
+    activeParams:'Paramètres actifs',btnEdit:'Modifier',lblSimplex:'Fréquence simplex',lblProtos:'Protocoles activés',recentAct:'Activité récente',btnSeeAll:'Voir tout',
+    thTime:'Heure',thUser:'Indicatif / Utilisateur',thCountry:'Pays',thMode:'Mode',thDetail:'Détail / TG',thState:'État',thMsg:'Message',
+    radioTitle:'Connexion USB du DM-32UV (Windows, Mac et Linux)',radioHint:'Étape 1 : Connectez le câble USB. Étape 2 : Cliquez sur "Connecter Hotspot à la radio".',
+    btnStep1Cable:'⌁ 1. Connecter câble (Web Serial)',btnStep2Hotspot:'⚡ 2. Connecter Hotspot',btnDisconnectCable:'⏏ Déconnecter câble',btnScanPorts:'⌕ Rechercher ports',
+    lblDetectedPort:'Port série détecté',lblCablePerm:'État du câble / Permissions',lblModemBusy:'Hotspot / Modem',btnSavePort:'Enregistrer port',btnDiscard:'Annuler',btnSaveSection:'Enregistrer cette section',
+    osGuideTitle:'Guide de connexion par système',osGuideHint:'Recommandations pour Windows, macOS et Linux.',
+    stTitle:'Station et installation',stHint:'Identité du hotspot, fréquence simplex et chemins locaux.',lblRxFreq:'Fréquence RX (MHz)',lblTxFreq:'Fréquence TX (MHz)',lblExe:'Exécutable MMDVMHost (local)',lblIniPath:'Chemin du fichier INI (local)',
+    modemTitle:'Paramètres du modem',modemHint:'Réglages UART et niveaux de modulation.',lblUartSpeed:'Vitesse UART',
+    dmrTitle:'DMR et Fréquence de la Radio',dmrHint:'La fréquence définie ici est envoyée directement au DM-32UV lors de la connexion.',lblEnableDmr:'Activer DMR',lblHotspotFreq:'Fréquence simplex du Hotspot (MHz)',hintHotspotFreq:'Synchronisée avec la station et envoyée à la radio.',
+    otherProtosTitle:'Autres protocoles numériques (D-Star, YSF, M17, P25, NXDN)',otherProtosHint:'Configuration multiprotocole style Pi-Star pour MMDVMHost.',
+    bmNetTitle:'Réseau DMR / BrandMeister',bmNetHint:'Entrez vos identifiants BrandMeister SelfCare, recherchez ou ajoutez un serveur.',btnBmRefresh:'↻ Actualiser BrandMeister',
+    bmCredTitle:'🔐 Identifiants BrandMeister SelfCare (Hotspot Security)',lblBmId:'DMR ID (BrandMeister)',hintBmId:'Synchronisé avec l’ID de la station.',lblBmPass:'Mot de passe BrandMeister SelfCare',hintBmPass:'Enregistré localement en toute sécurité.',
+    lblNetEnable:'Activer la connexion réseau DMR',lblBmSearch:'Rechercher un serveur BrandMeister',lblManualBm:'Ajouter un serveur manuellement',btnAddManualBm:'+ Ajouter à ma liste',
+    iniTitle:'Éditeur graphique MMDVMHost.ini',iniHint:'Visualisez, modifiez, importez ou téléchargez votre fichier INI.',btnIniRegen:'↻ Régénérer',btnIniDown:'⬇ Télécharger MMDVM.ini',btnIniImp:'⬆ Importer .ini',btnSaveIni:'Appliquer et enregistrer',
+    profTitle:'Profils locaux',profHint:'Enregistrez, restaurez ou exportez vos configurations.',lblProfName:'Nom du profil',lblProfSaved:'Profils enregistrés',btnProfSave:'Enregistrer profil',btnProfLoad:'Restaurer profil',btnProfExp:'Exporter JSON',btnProfImp:'Importer JSON',
+    logsTitle:'Journaux d’activité détaillés',logsHint:'ID, indicatif, drapeau, mode utilisé et base radioid.net/static/user.csv.',btnClear:'Effacer',
+    diagTitle:'Diagnostic',diagHint:'Vérifiez la configuration, le port série et l’état du modem.',btnDiagRun:'Lancer le diagnostic',
+    titles:{inicio:'Tableau de bord',radio:'Radio / Connexion USB',general:'Station & Modem',dmr:'Protocoles & Réseau',ini:'Éditeur INI graphique',perfiles:'Profils',logs:'Journaux d’activité',diagnostico:'Diagnostic'}
+  },
+  it:{
+    brandSub:'Gestore MMDVM',navHome:'Home',navRadio:'Radio / USB',navGeneral:'Stazione & Modem',navDmr:'Protocolli & Rete',navIni:'File INI',navProfiles:'Profili',navLogs:'Registri',navDiag:'Diagnostica',
+    btnOffline:'⬇ Scarica versione offline',eyebrow:'Centro di controllo',subtitle:'Baofeng DM-32UV · modem MMDVM multiprotocollo',
+    legGood:'Connesso / Attivo',legWarn:'Fermo / In attesa',legBad:'Disconnesso / Attenzione',
+    cardHost:'Hotspot / MMDVMHost',cardRadio:'Radio / Cavo USB',cardNet:'Rete digitale',cardStation:'Stazione',
+    ctrlTitle:'Controllo Hotspot',ctrlHint:'Collega prima il cavo USB e poi connetti l’hotspot.',
+    btnGotoRadio:'⌁   VAI A RADIO / COLLEGA CAVO',btnStart:'⚡   CONNETTI HOTSPOT',btnStop:'■   FERMA',btnRestart:'↻   RIAVVIA',
+    activeParams:'Parametri attivi',btnEdit:'Modifica',lblSimplex:'Frequenza simplex',lblProtos:'Protocolli attivi',recentAct:'Attività recente',btnSeeAll:'Vedi tabella completa',
+    thTime:'Ora',thUser:'Nominativo / Utente',thCountry:'Paese',thMode:'Modo',thDetail:'Dettaglio / TG',thState:'Stato',thMsg:'Messaggio',
+    radioTitle:'Connessione USB DM-32UV (Windows, Mac e Linux)',radioHint:'Passo 1: Collega il cavo USB. Passo 2: Clicca "Connetti Hotspot alla radio".',
+    btnStep1Cable:'⌁ 1. Collega cavo (Web Serial)',btnStep2Hotspot:'⚡ 2. Connetti Hotspot alla radio',btnDisconnectCable:'⏏ Disconnetti cavo',btnScanPorts:'⌕ Cerca porte',
+    lblDetectedPort:'Porta seriale rilevata',lblCablePerm:'Stato cavo / Permessi',lblModemBusy:'Hotspot / Modem',btnSavePort:'Salva porta',btnDiscard:'Annulla',btnSaveSection:'Salva sezione',
+    osGuideTitle:'Guida per sistema operativo',osGuideHint:'Consigli per Windows, macOS e Linux.',
+    stTitle:'Stazione e installazione',stHint:'Identità hotspot, frequenza simplex e percorsi locali.',lblRxFreq:'Frequenza RX (MHz)',lblTxFreq:'Frequenza TX (MHz)',lblExe:'Eseguibile MMDVMHost (locale)',lblIniPath:'Percorso file INI (locale)',
+    modemTitle:'Parametri Modem',modemHint:'Impostazioni UART e livelli di modulazione.',lblUartSpeed:'Velocità UART',
+    dmrTitle:'DMR e Frequenza Radio',dmrHint:'La frequenza impostata qui viene inviata direttamente al DM-32UV alla connessione.',lblEnableDmr:'Attiva DMR',lblHotspotFreq:'Frequenza simplex Hotspot (MHz)',hintHotspotFreq:'Sincronizzata con Stazione e inviata alla radio.',
+    otherProtosTitle:'Altri protocolli digitali (D-Star, YSF, M17, P25, NXDN)',otherProtosHint:'Configurazione multiprotocollo stile Pi-Star per MMDVMHost.',
+    bmNetTitle:'Rete DMR / BrandMeister',bmNetHint:'Inserisci le credenziali BrandMeister SelfCare, cerca server o aggiungi manualmente.',btnBmRefresh:'↻ Aggiorna lista BrandMeister',
+    bmCredTitle:'🔐 Credenziali BrandMeister SelfCare (Hotspot Security)',lblBmId:'DMR ID (BrandMeister)',hintBmId:'Sincronizzato con l’ID stazione.',lblBmPass:'Password BrandMeister SelfCare',hintBmPass:'Salvata localmente in sicurezza.',
+    lblNetEnable:'Abilita connessione rete DMR',lblBmSearch:'Cerca master BrandMeister',lblManualBm:'Aggiungi server manuale',btnAddManualBm:'+ Aggiungi alla lista',
+    iniTitle:'Editor grafico MMDVMHost.ini',iniHint:'Visualizza, modifica, importa o scarica il file INI completo.',btnIniRegen:'↻ Rigenera dai moduli',btnIniDown:'⬇ Scarica MMDVM.ini',btnIniImp:'⬆ Importa .ini',btnSaveIni:'Applica e salva INI',
+    profTitle:'Profili locali',profHint:'Salva, ripristina o esporta configurazioni complete.',lblProfName:'Nome profilo',lblProfSaved:'Profili salvati',btnProfSave:'Salva profilo',btnProfLoad:'Ripristina profilo',btnProfExp:'Esporta JSON',btnProfImp:'Importa JSON',
+    logsTitle:'Registro attività dettagliato',logsHint:'ID, nominativo, bandiera, modo e database radioid.net/static/user.csv.',btnClear:'Pulisci',
+    diagTitle:'Diagnostica',diagHint:'Verifica configurazione, porta seriale, permessi e stato.',btnDiagRun:'Avvia diagnostica',
+    titles:{inicio:'Pannello Hotspot',radio:'Radio / Connessione USB',general:'Stazione & Modem',dmr:'Protocolli & Rete',ini:'Editor INI grafico',perfiles:'Profili',logs:'Registro attività',diagnostico:'Diagnostica'}
+  }
+};
+
+let currentPage='inicio', currentLang=localStorage.getItem(STORAGE_LANG)||'es';
+function applyLang(lang){
+  currentLang=I18N[lang]?lang:'es';
+  localStorage.setItem(STORAGE_LANG,currentLang);
+  $('langSelect').value=currentLang;
+  const t=I18N[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;
+    if(t[k])el.textContent=t[k];
+  });
+  $('title').textContent=(t.titles&&t.titles[currentPage])||currentPage;
+}
+$('langSelect').onchange=e=>applyLang(e.target.value);
+
+function applyTheme(theme){
+  const t=theme==='light'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem(STORAGE_THEME,t);
+  $('themeToggle').textContent=t==='light'?'🌙 Oscuro':'☀️ Claro';
+}
+$('themeToggle').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');
+
+const DEFAULT_CONF={
+  General:{Callsign:'',Id:'',Timeout:'180',Duplex:'0',Daemon:'0'},
+  Log:{DisplayLevel:'1'},
+  Modem:{Protocol:'uart',UARTPort:'',UARTSpeed:'115200',RXFrequency:'438800000',TXFrequency:'438800000',TXInvert:'1',RXInvert:'0',PTTInvert:'0',TXDelay:'100',RXOffset:'0',TXOffset:'0',DMRDelay:'0',RXLevel:'50',TXLevel:'50',RFLevel:'100',Trace:'0',Debug:'0'},
+  'D-Star':{Enable:'0',Module:'C',SelfOnly:'0',AckReply:'1',AckTime:'750',AckMessage:'0',ErrorReply:'1',RemoteGateway:'0'},
+  'D-Star Network':{Enable:'0',GatewayAddress:'127.0.0.1',GatewayPort:'20010',LocalAddress:'127.0.0.1',LocalPort:'20011',Debug:'0'},
+  'System Fusion':{Enable:'0',LowDeviation:'0',SelfOnly:'0',TXHang:'4',RemoteGateway:'0'},
+  'System Fusion Network':{Enable:'0',LocalAddress:'127.0.0.1',LocalPort:'3200',GatewayAddress:'127.0.0.1',GatewayPort:'4200',Debug:'0'},
+  M17:{Enable:'0',CAN:'0',SelfOnly:'0',TXHang:'5',AllowEncryption:'0'},
+  'M17 Network':{Enable:'0',LocalAddress:'127.0.0.1',LocalPort:'17011',GatewayAddress:'127.0.0.1',GatewayPort:'17010',Debug:'0'},
+  P25:{Enable:'0',NAC:'293',SelfOnly:'0',OverrideUIDCheck:'0',RemoteGateway:'0',SoftId:'0',TXHang:'5'},
+  'P25 Network':{Enable:'0',GatewayAddress:'127.0.0.1',GatewayPort:'42020',LocalAddress:'127.0.0.1',LocalPort:'32010',Debug:'0'},
+  NXDN:{Enable:'0',RAN:'1',SelfOnly:'0',RemoteGateway:'0',TXHang:'5'},
+  'NXDN Network':{Enable:'0',GatewayAddress:'127.0.0.1',GatewayPort:'14021',LocalAddress:'127.0.0.1',LocalPort:'14020',Debug:'0'},
+  DMR:{Enable:'1',Beacons:'0',BeaconInterval:'60',BeaconDuration:'3',ColorCode:'1',CallHang:'3',TXHang:'4'},
+  'DMR Network':{Enable:'0',LocalAddress:'127.0.0.1',LocalPort:'62032',GatewayAddress:'',GatewayPort:'62031',Jitter:'360',Slot1:'1',Slot2:'1',Debug:'0'}
+};
+
+const BUILTIN_BM=[
+  {id:'7221',country:'Argentina',name:'BM Argentina 7221',host:'7221.master.brandmeister.network',port:62031},
+  {id:'7241',country:'Brasil',name:'BM Brasil 7241',host:'7241.master.brandmeister.network',port:62031},
+  {id:'2141',country:'España',name:'BM España 2141',host:'2141.master.brandmeister.network',port:62031},
+  {id:'3102',country:'USA',name:'BM United States 3102',host:'3102.master.brandmeister.network',port:62031},
+  {id:'3103',country:'USA',name:'BM United States 3103',host:'3103.master.brandmeister.network',port:62031},
+  {id:'3104',country:'USA',name:'BM United States 3104',host:'3104.master.brandmeister.network',port:62031},
+  {id:'3341',country:'México',name:'BM México 3341',host:'3341.master.brandmeister.network',port:62031},
+  {id:'7301',country:'Chile',name:'BM Chile 7301',host:'7301.master.brandmeister.network',port:62031},
+  {id:'7321',country:'Colombia',name:'BM Colombia 7321',host:'7321.master.brandmeister.network',port:62031},
+  {id:'2621',country:'Alemania',name:'BM Germany 2621',host:'2621.master.brandmeister.network',port:62031},
+  {id:'2351',country:'Reino Unido',name:'BM UK 2351',host:'2351.master.brandmeister.network',port:62031},
+  {id:'2081',country:'Francia',name:'BM France 2081',host:'2081.master.brandmeister.network',port:62031},
+  {id:'2222',country:'Italia',name:'BM Italy 2222',host:'2222.master.brandmeister.network',port:62031},
+  {id:'3021',country:'Canadá',name:'BM Canada 3021',host:'3021.master.brandmeister.network',port:62031}
+];
+
+const MCC_COUNTRY={
+  '722':{f:'🇦🇷',c:'Argentina'},'724':{f:'🇧🇷',c:'Brazil'},'214':{f:'🇪🇸',c:'Spain'},
+  '310':{f:'🇺🇸',c:'United States'},'311':{f:'🇺🇸',c:'United States'},'312':{f:'🇺🇸',c:'United States'},
+  '313':{f:'🇺🇸',c:'United States'},'314':{f:'🇺🇸',c:'United States'},'316':{f:'🇺🇸',c:'United States'},
+  '334':{f:'🇲🇽',c:'Mexico'},'730':{f:'🇨🇱',c:'Chile'},'732':{f:'🇨🇴',c:'Colombia'},
+  '262':{f:'🇩🇪',c:'Germany'},'208':{f:'🇫🇷',c:'France'},'222':{f:'🇮🇹',c:'Italy'},
+  '234':{f:'🇬🇧',c:'United Kingdom'},'235':{f:'🇬🇧',c:'United Kingdom'},'302':{f:'🇨🇦',c:'Canada'},
+  '268':{f:'🇵🇹',c:'Portugal'},'748':{f:'🇺🇾',c:'Uruguay'},'744':{f:'🇵🇾',c:'Paraguay'},
+  '716':{f:'🇵🇪',c:'Peru'},'734':{f:'🇻🇪',c:'Venezuela'},'440':{f:'🇯🇵',c:'Japan'},'505':{f:'🇦🇺',c:'Australia'}
+};
+const COUNTRY_FLAG={'Argentina':'🇦🇷','Brazil':'🇧🇷','Brasil':'🇧🇷','Spain':'🇪🇸','España':'🇪🇸','United States':'🇺🇸','Mexico':'🇲🇽','México':'🇲🇽','Chile':'🇨🇱','Colombia':'🇨🇴','Germany':'🇩🇪','France':'🇫🇷','Italy':'🇮🇹','United Kingdom':'🇬🇧','Canada':'🇨🇦','Portugal':'🇵🇹','Uruguay':'🇺🇾','Paraguay':'🇵🇾','Peru':'🇵🇪','Venezuela':'🇻🇪','Japan':'🇯🇵','Australia':'🇦🇺'};
+
+let conf=structuredClone(DEFAULT_CONF);
+let ports=[], logs=[], bmMasters=[...BUILTIN_BM];
+let localBackend=false, simRunning=false, simStartedAt=0;
+let cableAuthorized=false, hotspotConnected=false, webSerialLabel='', webSerialFirmware='';
+let activeWebPort=null, activeKeepalive=null;
+const radioIdById=new Map(), radioIdByCall=new Map();
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>$('toast').classList.add('hidden'),4000)}
+
+function lookupUserFromLog(msg,category='sistema'){
+  let id='';
+  let call='';
+  const mFrom=msg.match(/from\s+([A-Za-z0-9/_-]+)\s+to\s+/i);
+  if(mFrom)call=mFrom[1].toUpperCase();
+  const mId=msg.match(/\b(ID|DMR\s*ID)\s*[:=]?\s*(\d{5,8})\b/i);
+  if(mId)id=mId[2];
+  else if(/^\d{5,8}$/.test(call)){id=call;call=''}
+
+  // Si es un evento local o de sistema sin indicativo externo, usar los datos de la estación local
+  const isLocalEvent=!call&&!id&&(category==='sistema'||category==='usb'||category==='error');
+  if(isLocalEvent){
+    id=String(conf?.General?.Id||'').trim();
+    call=String(conf?.General?.Callsign||'').trim().toUpperCase();
+  }
+
+  let user=null;
+  if(id&&radioIdById.has(id))user=radioIdById.get(id);
+  else if(call&&radioIdByCall.has(call))user=radioIdByCall.get(call);
+
+  const finalId=user?.id||id||'—';
+  let finalCall=user?(user.name?`${user.call} (${user.name})`:user.call):(call||'—');
+  if(isLocalEvent&&finalCall!=='—')finalCall+=` (Local)`;
+  else if(isLocalEvent)finalCall='Estación Local';
+
+  let flag='🌐', country='';
+  if(user?.country){
+    country=user.country;
+    flag=COUNTRY_FLAG[country]||'🏳️';
+  }else if(finalId!=='—'&&finalId.length>=3){
+    const mcc=MCC_COUNTRY[finalId.slice(0,3)];
+    if(mcc){flag=mcc.f;country=mcc.c}
+  }
+  return {id:finalId,user:finalCall,country:country?`${flag} ${country}`:flag};
+}
+
+function addLocalLog(message,category='sistema',protocol='Sistema',detail='—',level='info'){
+  const entry={time:new Date().toTimeString().slice(0,8),category,protocol,detail,level,message};
+  logs.push(entry);if(logs.length>500)logs.shift();
+  try{localStorage.setItem(STORAGE_LOGS,JSON.stringify(logs.slice(-200)))}catch(_){}
+  renderLogs();
+}
+
+async function api(url,body){
+  if(!localBackend)throw Error('Backend local no disponible');
+  let r;
+  try{
+    r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  }catch(_){
+    localBackend=false;updateModeBadge();
+    throw Error('Se perdió conexión con el backend local; usando modo navegador.');
+  }
+  let d=await r.json();
+  if(!r.ok)throw Error(d.error||'Error');
+  return d;
+}
+
+function updateModeBadge(){
+  if(localBackend){$('modedot').className='dot good';$('modetext').textContent='Backend local activo'}
+  else{$('modedot').className='dot warn';$('modetext').textContent='Modo Web / Offline'}
+}
+
+function page(p){
+  currentPage=p;
+  document.querySelectorAll('main>section[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+p));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  const t=I18N[currentLang]?.titles?.[p]||p;
+  $('title').textContent=t;
+  if(p==='diagnostico')diagnostics();
+  if(p==='perfiles')loadProfiles();
+  if(p==='ini')$('iniEditor').value=generateIni(collect());
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>page(b.dataset.jump));
+$('gotoRadio').onclick=()=>{page('radio');$('webSerial').focus()};
+
+function mhzToHz(v){return String(Math.round(Number(v)*1e6))}
+function mergeDefaults(src){
+  const out=structuredClone(DEFAULT_CONF);
+  for(const s of Object.keys(out)){if(src&&src[s])Object.assign(out[s],src[s])}
+  return out;
+}
+
+function syncFreqInputs(mhz){
+  $('rxmhz').value=mhz;
+  $('txmhz').value=mhz;
+  $('dmrFreqMhz').value=mhz;
+}
+$('rxmhz').oninput=()=>syncFreqInputs($('rxmhz').value);
+$('dmrFreqMhz').oninput=()=>syncFreqInputs($('dmrFreqMhz').value);
+$('Id').oninput=()=>$('bmDmrId').value=$('Id').value;
+$('bmDmrId').oninput=()=>$('Id').value=$('bmDmrId').value;
+$('toggleBmPass').onclick=()=>{
+  const el=$('bmSelfCarePass');
+  el.type=el.type==='password'?'text':'password';
+};
+
+function fill(){
+  conf=mergeDefaults(conf);
+  for(let s of ['General','Modem','DMR','DMR Network']){
+    for(let [k,v] of Object.entries(conf[s]||{})){let el=$(k);if(el)el.value=v}
+  }
+  const mhz=conf.Modem.RXFrequency?(Number(conf.Modem.RXFrequency)/1e6).toFixed(6):'438.800000';
+  syncFreqInputs(mhz);
+  $('bmDmrId').value=conf.General.Id||'';
+  $('bmSelfCarePass').value=localStorage.getItem(STORAGE_PASS)||'';
+  $('dmrenable').checked=conf.DMR.Enable==='1';
+  $('netenable').checked=conf['DMR Network'].Enable==='1';
+  $('Slot1').checked=conf['DMR Network'].Slot1==='1';
+  $('Slot2').checked=conf['DMR Network'].Slot2==='1';
+  $('protoDstar').checked=conf['D-Star'].Enable==='1';
+  $('dstarModule').value=conf['D-Star'].Module||'C';
+  $('dstarGw').value=conf['D-Star Network'].GatewayAddress||'127.0.0.1';
+  $('dstarPort').value=conf['D-Star Network'].GatewayPort||'20010';
+  $('protoYsf').checked=conf['System Fusion'].Enable==='1';
+  $('ysfLowDev').checked=conf['System Fusion'].LowDeviation==='1';
+  $('ysfGw').value=conf['System Fusion Network'].GatewayAddress||'127.0.0.1';
+  $('ysfPort').value=conf['System Fusion Network'].GatewayPort||'4200';
+  $('protoM17').checked=conf.M17.Enable==='1';
+  $('m17Can').value=conf.M17.CAN||'0';
+  $('m17Gw').value=conf['M17 Network'].GatewayAddress||'127.0.0.1';
+  $('m17Port').value=conf['M17 Network'].GatewayPort||'17010';
+  $('protoP25').checked=conf.P25.Enable==='1';
+  $('p25Nac').value=conf.P25.NAC||'293';
+  $('p25Gw').value=conf['P25 Network'].GatewayAddress||'127.0.0.1';
+  $('p25Port').value=conf['P25 Network'].GatewayPort||'42020';
+  $('protoNxdn').checked=conf.NXDN.Enable==='1';
+  $('nxdnRan').value=conf.NXDN.RAN||'1';
+  $('nxdnGw').value=conf['NXDN Network'].GatewayAddress||'127.0.0.1';
+  $('nxdnPort').value=conf['NXDN Network'].GatewayPort||'14021';
+  if($('port').querySelector(`option[value="${CSS.escape(conf.Modem.UARTPort||'')}"]`))
+    $('port').value=conf.Modem.UARTPort||'';
+  $('iniEditor').value=generateIni(conf);
+}
+
+function collect(){
+  let c=mergeDefaults(conf);
+  for(let k of ['Callsign','Id','Timeout'])if($(k))c.General[k]=$(k).value.trim();
+  if($('bmDmrId').value.trim())c.General.Id=$('bmDmrId').value.trim();
+  for(let k of ['UARTSpeed','TXDelay','RXLevel','TXLevel','RFLevel','TXInvert'])if($(k))c.Modem[k]=$(k).value.trim();
+  if($('port').value)c.Modem.UARTPort=$('port').value;
+  const fMhz=$('dmrFreqMhz').value.trim()||$('rxmhz').value.trim();
+  if(fMhz){c.Modem.RXFrequency=mhzToHz(fMhz);c.Modem.TXFrequency=c.Modem.RXFrequency}
+  else{c.Modem.RXFrequency=c.Modem.TXFrequency=''}
+  c.DMR.Enable=$('dmrenable').checked?'1':'0';
+  for(let k of ['ColorCode','CallHang','TXHang'])c.DMR[k]=$(k).value.trim();
+  c['DMR Network'].Enable=$('netenable').checked?'1':'0';
+  for(let k of ['GatewayAddress','GatewayPort','Jitter','LocalPort'])c['DMR Network'][k]=$(k).value.trim();
+  c['DMR Network'].Slot1=$('Slot1').checked?'1':'0';
+  c['DMR Network'].Slot2=$('Slot2').checked?'1':'0';
+  c['D-Star'].Enable=$('protoDstar').checked?'1':'0';
+  c['D-Star'].Module=$('dstarModule').value;
+  c['D-Star Network'].Enable=c['D-Star'].Enable;
+  c['D-Star Network'].GatewayAddress=$('dstarGw').value.trim()||'127.0.0.1';
+  c['D-Star Network'].GatewayPort=$('dstarPort').value.trim()||'20010';
+  c['System Fusion'].Enable=$('protoYsf').checked?'1':'0';
+  c['System Fusion'].LowDeviation=$('ysfLowDev').checked?'1':'0';
+  c['System Fusion Network'].Enable=c['System Fusion'].Enable;
+  c['System Fusion Network'].GatewayAddress=$('ysfGw').value.trim()||'127.0.0.1';
+  c['System Fusion Network'].GatewayPort=$('ysfPort').value.trim()||'4200';
+  c.M17.Enable=$('protoM17').checked?'1':'0';
+  c.M17.CAN=$('m17Can').value.trim()||'0';
+  c['M17 Network'].Enable=c.M17.Enable;
+  c['M17 Network'].GatewayAddress=$('m17Gw').value.trim()||'127.0.0.1';
+  c['M17 Network'].GatewayPort=$('m17Port').value.trim()||'17010';
+  c.P25.Enable=$('protoP25').checked?'1':'0';
+  c.P25.NAC=$('p25Nac').value.trim()||'293';
+  c['P25 Network'].Enable=c.P25.Enable;
+  c['P25 Network'].GatewayAddress=$('p25Gw').value.trim()||'127.0.0.1';
+  c['P25 Network'].GatewayPort=$('p25Port').value.trim()||'42020';
+  c.NXDN.Enable=$('protoNxdn').checked?'1':'0';
+  c.NXDN.RAN=$('nxdnRan').value.trim()||'1';
+  c['NXDN Network'].Enable=c.NXDN.Enable;
+  c['NXDN Network'].GatewayAddress=$('nxdnGw').value.trim()||'127.0.0.1';
+  c['NXDN Network'].GatewayPort=$('nxdnPort').value.trim()||'14021';
+  return c;
+}
+
+function generateIni(c){
+  const lines=[];
+  const bmPass=localStorage.getItem(STORAGE_PASS)||'';
+  for(const [sec,obj] of Object.entries(c)){
+    if(sec==='network_password_set'||typeof obj!=='object'||!obj)continue;
+    lines.push(`[${sec}]`);
+    for(const [k,v] of Object.entries(obj))lines.push(`${k} = ${v}`);
+    if(sec==='DMR Network'&&bmPass)lines.push(`Password = ${bmPass}`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+function parseIniText(text){
+  const out=mergeDefaults(conf);
+  let cur=null;
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line||line.startsWith('#')||line.startsWith(';'))continue;
+    const m=line.match(/^\[([^\]]+)\]$/);
+    if(m){cur=m[1].trim();if(!out[cur])out[cur]={};continue}
+    const idx=line.indexOf('=');
+    if(cur&&idx>0){
+      const k=line.slice(0,idx).trim(), v=line.slice(idx+1).trim();
+      if(cur==='DMR Network'&&k==='Password'){localStorage.setItem(STORAGE_PASS,v);continue}
+      out[cur][k]=v;
+    }
+  }
+  return out;
+}
+
+async function saveConfig(sectionLabel='Configuración'){
+  try{
+    conf=collect();
+    const bmPass=$('bmSelfCarePass').value;
+    localStorage.setItem(STORAGE_CFG,JSON.stringify(conf));
+    localStorage.setItem(STORAGE_PASS,bmPass);
+    if(localBackend){
+      await api('/api/settings',{executable:$('exe').value,config_path:$('configpath').value,bm_password:bmPass});
+      await api('/api/config',conf);
+    }
+    addLocalLog(`${sectionLabel} guardada correctamente.`,'sistema','Sistema','INI actualizado','ok');
+    toast(`${sectionLabel} guardada.`);
+    await refresh();
+  }catch(e){
+    addLocalLog(e.message,'error','Sistema','Validación','error');
+    toast(e.message);
+  }
+}
+
+document.querySelectorAll('[data-save-section]').forEach(b=>b.onclick=()=>{
+  const names={general:'Estación',modem:'Parámetros del módem',dmr:'DMR y frecuencia',protos:'Protocolos digitales',network:'Red DMR / BrandMeister'};
+  saveConfig(names[b.dataset.saveSection]||'Sección');
+});
+document.querySelectorAll('[data-discard-section]').forEach(b=>b.onclick=()=>{fill();toast('Cambios descartados.')});
+$('saveRadio').onclick=()=>saveConfig('Puerto serie');
+$('discardRadio').onclick=()=>{fill();toast('Cambios de puerto descartados.')};
+
+// --- SERIAL PORTS (Paso 1: conectar cable SIN iniciar hotspot; Paso 2: conectar hotspot con frecuencia) ---
+async function portsLoad(){
+  let list=[];
+  if(localBackend){
+    try{list=await api('/api/ports')}catch(_){list=[]}
+  }
+  if('serial' in navigator){
+    try{
+      const wsPorts=await navigator.serial.getPorts();
+      wsPorts.forEach((wp,i)=>{
+        const info=wp.getInfo();
+        const vid=info.usbVendorId?info.usbVendorId.toString(16).padStart(4,'0'):'';
+        const pid=info.usbProductId?info.usbProductId.toString(16).padStart(4,'0'):'';
+        const label=`webserial://${vid||'usb'}:${pid||i}`;
+        if(!list.some(x=>x.path===label)){
+          list.push({path:label,manufacturer:'Cable USB autorizado (Web Serial)',usb_id:vid?`${vid}:${pid}`:'Web Serial',permissions:'Web Serial 8N1',permitted:true,busy:false,webSerial:true});
+        }
+      });
+    }catch(_){}
+  }
+  ports=list;
+  const sel=$('port').value||conf.Modem.UARTPort||'';
+  $('port').innerHTML='<option value="">Sin seleccionar</option>'+ports.map(p=>`<option value="${esc(p.path)}">${esc(p.path)} · ${esc(p.usb_id||p.manufacturer)}</option>`).join('');
+  if(sel&&ports.some(p=>p.path===sel))$('port').value=sel;
+  else if(conf.Modem.UARTPort&&!ports.some(p=>p.path===conf.Modem.UARTPort)){
+    const opt=document.createElement('option');opt.value=conf.Modem.UARTPort;opt.textContent=conf.Modem.UARTPort+' (guardado)';$('port').appendChild(opt);$('port').value=conf.Modem.UARTPort;
+  }
+  portInfo();
+}
+
+function portInfo(){
+  const p=ports.find(x=>x.path===$('port').value);
+  $('portperm').textContent=cableAuthorized?'Cable autorizado (listo)':(p?(p.permitted?'Acceso permitido':'Sin acceso ('+p.permissions+')'):'—');
+  $('portbusy').textContent=hotspotConnected?(webSerialFirmware||'Hotspot conectado'):(p?(p.busy===null?'Detenido':'Ocupado'===p.busy?'Ocupado':'Detenido'):'Detenido');
+  $('portmeta').textContent=p?`${p.manufacturer} · USB ${p.usb_id||'sin metadatos'} · ${p.permissions}`:'Selecciona un puerto o conecta el cable vía Web Serial.';
+  updateStatusLights();
+}
+$('port').onchange=portInfo;
+$('scan').onclick=async()=>{await portsLoad();toast(`Puertos encontrados: ${ports.length}`)};
+
+// Paso 1: SOLO autorizar/probar cable sin enviar tramas MMDVM (no activa el hotspot)
+$('webSerial').onclick=async()=>{
+  if(!('serial' in navigator)){toast('Tu navegador no soporta Web Serial. Usa Chrome, Edge o Opera.');return}
+  let port;
+  try{
+    port=await navigator.serial.requestPort();
+    await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+    const info=port.getInfo();
+    const vid=info.usbVendorId?info.usbVendorId.toString(16).padStart(4,'0'):'';
+    const pid=info.usbProductId?info.usbProductId.toString(16).padStart(4,'0'):'';
+    webSerialLabel=vid?`USB ${vid}:${pid}`:'Cable USB Serie';
+    await port.close();
+    cableAuthorized=true;
+    hotspotConnected=false;
+    addLocalLog(`Cable USB conectado (${webSerialLabel}). Hotspot aún detenido; pulsa "Conectar Hotspot".`,'usb','USB/Módem',webSerialLabel,'ok');
+    toast(`Cable conectado (${webSerialLabel}). Ahora puedes pulsar "Conectar Hotspot".`);
+    await portsLoad();
+  }catch(e){
+    if(port&&port.readable){try{await port.close()}catch(_){}}
+    if(e.name!=='NotFoundError'){
+      addLocalLog('Error al conectar cable USB: '+e.message,'error','USB/Módem','Web Serial','error');
+      toast('No se pudo abrir el puerto: '+e.message);
+    }
+  }
+};
+
+function buildSetFreqFrame(rxHz,txHz,rfLevel=100,longFormat=true){
+  // MMDVMHost Modem.cpp CMD_SET_FREQ (0x04):
+  // [0]=0xE0, [1]=len(17|13), [2]=0x04, [3]=0x00 (reserved), [4..7]=rxHz(LE), [8..11]=txHz(LE), [12]=rfPower, [13..16]=pocsagHz(0)
+  const len=longFormat?17:13;
+  const buf=new Uint8Array(len);
+  buf[0]=0xE0; buf[1]=len; buf[2]=0x04; buf[3]=0x00;
+  const dv=new DataView(buf.buffer);
+  dv.setUint32(4,Number(rxHz)||438800000,true);
+  dv.setUint32(8,Number(txHz)||438800000,true);
+  buf[12]=Math.max(0,Math.min(255,Math.round((Number(rfLevel)||100)*2.55)));
+  return buf;
+}
+
+function buildSetConfigFrame(colorCode=1){
+  // MMDVM CMD_SET_CONFIG (0x02): 27 bytes, enables DMR simplex with ColorCode
+  const buf=new Uint8Array(27);
+  buf[0]=0xE0; buf[1]=27; buf[2]=0x02;
+  buf[3]=0x00; // flags (RXInvert/TXInvert/PTTInvert/Duplex=0)
+  buf[4]=0x02; // modes: bit1 = DMR
+  buf[5]=Math.max(1,Math.min(255,Math.round(Number(conf.Modem.TXDelay||100)/10))); // TXDelay in 10ms steps
+  buf[6]=0x02; // MODE_DMR
+  buf[7]=128; buf[8]=128; // RX/TX level
+  buf[9]=Number(colorCode)||1; // ColorCode
+  return buf;
+}
+
+async function readMmdvmAck(reader,ms=350){
+  const deadline=Date.now()+ms;
+  const bytes=[];
+  while(Date.now()<deadline){
+    const res=await Promise.race([reader.read(),new Promise(r=>setTimeout(()=>r({timeout:true}),120))]);
+    if(res.timeout||res.done)break;
+    if(res.value)bytes.push(...res.value);
+    if(bytes.length>=4&&bytes[0]===0xE0)break;
+  }
+  return bytes;
+}
+
+async function sendMmdvmFramesToRadio(){
+  if(!('serial' in navigator))throw Error('Web Serial no disponible.');
+  const wsPorts=await navigator.serial.getPorts();
+  let port=wsPorts[0];
+  if(!port)port=await navigator.serial.requestPort();
+  if(activeWebPort&&activeWebPort!==port){try{await activeWebPort.close()}catch(_){}}
+  if(!port.readable)await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+  activeWebPort=port;
+  const rxHz=Number(conf.Modem.RXFrequency||438800000);
+  const txHz=Number(conf.Modem.TXFrequency||rxHz);
+  const rf=Number(conf.Modem.RFLevel||100);
+  const cc=Number(conf.DMR.ColorCode||1);
+
+  const writer=port.writable.getWriter();
+  const reader=port.readable.getReader();
+  let version='';
+  try{
+    // 1) GET_VERSION (0x00)
+    await writer.write(new Uint8Array([0xE0,0x03,0x00]));
+    const deadline=Date.now()+650;
+    const chunks=[];
+    while(Date.now()<deadline){
+      const res=await Promise.race([reader.read(),new Promise(r=>setTimeout(()=>r({timeout:true}),200))]);
+      if(res.timeout||res.done)break;
+      if(res.value){
+        chunks.push(...res.value);
+        if(chunks.length>6){
+          const txt=new TextDecoder().decode(new Uint8Array(chunks)).replace(/[^\x20-\x7E]/g,'').trim();
+          if(txt){version=txt;break}
+        }
+      }
+    }
+    // 2) SET_FREQ (0x04) 17-byte standard, with 13-byte fallback if NAK (0x7F)
+    await writer.write(buildSetFreqFrame(rxHz,txHz,rf,true));
+    const ack=await readMmdvmAck(reader,350);
+    if(ack[2]===0x7F){
+      await writer.write(buildSetFreqFrame(rxHz,txHz,rf,false));
+      await readMmdvmAck(reader,350);
+    }
+    // 3) SET_CONFIG (0x02) & SET_MODE (0x03 = DMR)
+    await writer.write(buildSetConfigFrame(cc));
+    await readMmdvmAck(reader,250);
+    await writer.write(new Uint8Array([0xE0,0x04,0x03,0x02]));
+    await readMmdvmAck(reader,250);
+  }finally{
+    writer.releaseLock();
+    reader.releaseLock();
+  }
+  webSerialFirmware=version||`${(rxHz/1e6).toFixed(4)} MHz`;
+  cableAuthorized=true;
+  hotspotConnected=true;
+  simRunning=true;
+  simStartedAt=Date.now();
+  clearInterval(activeKeepalive);
+  activeKeepalive=setInterval(async()=>{
+    if(!activeWebPort||!activeWebPort.writable||!hotspotConnected)return;
+    try{
+      const w=activeWebPort.writable.getWriter();
+      await w.write(new Uint8Array([0xE0,0x03,0x01])); // GET_STATUS keepalive (<20s)
+      w.releaseLock();
+    }catch(_){}
+  },6000);
+}
+
+async function stopWebHotspot(){
+  clearInterval(activeKeepalive);activeKeepalive=null;
+  hotspotConnected=false;simRunning=false;
+  if(activeWebPort){
+    try{await activeWebPort.close()}catch(_){}
+    activeWebPort=null;
+  }
+}
+
+$('connectHotspotRadio').onclick=async()=>{
+  await saveConfig('Configuración');
+  if(localBackend){
+    try{await api('/api/start',{});toast('MMDVMHost iniciado con frecuencia '+(Number(conf.Modem.RXFrequency)/1e6).toFixed(3)+' MHz.');await refresh()}
+    catch(e){toast(e.message)}
+    return;
+  }
+  try{
+    await sendMmdvmFramesToRadio();
+    const mhz=(Number(conf.Modem.RXFrequency||438800000)/1e6).toFixed(4);
+    addLocalLog(`Hotspot conectado al radio en ${mhz} MHz (${webSerialFirmware}).`,'mmdvmhost','DMR',`${mhz} MHz`,'ok');
+    toast(`Hotspot conectado en ${mhz} MHz.`);
+    await portsLoad();
+    await refresh();
+  }catch(e){
+    if(e.name!=='NotFoundError'){
+      addLocalLog('Error al conectar hotspot: '+e.message,'error','USB/Módem','Hotspot','error');
+      toast('Error al conectar hotspot: '+e.message);
+    }
+  }
+};
+
+$('webSerialDisconnect').onclick=async()=>{
+  await stopWebHotspot();
+  let closed=false;
+  if('serial' in navigator){
+    try{
+      const wsPorts=await navigator.serial.getPorts();
+      for(const p of wsPorts){
+        try{if(p.readable||p.writable)await p.close()}catch(_){}
+        try{if(typeof p.forget==='function')await p.forget()}catch(_){}
+        closed=true;
+      }
+    }catch(_){}
+  }
+  const hadConnection=cableAuthorized||closed||($('port').value||'').startsWith('webserial://');
+  cableAuthorized=false;hotspotConnected=false;webSerialLabel='';webSerialFirmware='';
+  if(($('port').value||'').startsWith('webserial://'))$('port').value='';
+  if((conf.Modem.UARTPort||'').startsWith('webserial://')){
+    conf.Modem.UARTPort='';
+    try{localStorage.setItem(STORAGE_CFG,JSON.stringify(conf))}catch(_){}
+  }
+  await portsLoad();
+  updateStatusLights();
+  if(hadConnection){
+    addLocalLog('Cable USB desconectado de forma segura y permisos liberados.','usb','USB/Módem','Desconectado','warn');
+    toast('Cable desconectado de forma segura. Ya puedes retirarlo.');
+  }else{
+    toast('No hay ningún cable conectado.');
+  }
+};
+
+// --- RADIOID.NET USER.CSV (IndexedDB cache + enrichment) ---
+function openRadioIdDb(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('dm32_radioid_db',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('meta');
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+function indexRadioIdCsv(csvText){
+  radioIdById.clear();radioIdByCall.clear();
+  const lines=csvText.split(/\r?\n/);
+  for(const line of lines){
+    if(!line||line.startsWith('RADIO_ID'))continue;
+    const p=line.split(',');
+    if(p.length<2)continue;
+    const id=p[0].trim(), call=p[1].trim().toUpperCase();
+    if(!id||!call)continue;
+    const name=`${(p[2]||'').trim()} ${(p[3]||'').trim()}`.trim();
+    const country=(p[6]||'').trim();
+    const obj={id,call,name,country};
+    radioIdById.set(id,obj);
+    radioIdByCall.set(call,obj);
+  }
+  $('radioIdStatus').textContent=`Base RadioID cargada: ${radioIdById.size.toLocaleString()} usuarios (radioid.net).`;
+}
+async function loadCachedRadioId(){
+  try{
+    const db=await openRadioIdDb();
+    const tx=db.transaction('meta','readonly');
+    const req=tx.objectStore('meta').get('user_csv');
+    req.onsuccess=()=>{if(req.result)indexRadioIdCsv(req.result)};
+  }catch(_){}
+}
+async function updateRadioIdUsers(){
+  toast('Descargando base de usuarios desde radioid.net/static/user.csv…');
+  try{
+    let csvText='';
+    if(localBackend){
+      const r=await fetch('/api/radioid');
+      if(r.ok)csvText=await r.text();
+    }
+    if(!csvText){
+      const r=await fetch('https://radioid.net/static/user.csv');
+      if(!r.ok)throw Error('HTTP '+r.status);
+      csvText=await r.text();
+    }
+    indexRadioIdCsv(csvText);
+    try{
+      const db=await openRadioIdDb();
+      const tx=db.transaction('meta','readwrite');
+      tx.objectStore('meta').put(csvText,'user_csv');
+    }catch(_){}
+    addLocalLog(`Base RadioID actualizada: ${radioIdById.size.toLocaleString()} usuarios.`,'sistema','DMR','radioid.net','ok');
+    toast(`RadioID actualizado (${radioIdById.size.toLocaleString()} usuarios).`);
+    renderLogs();
+  }catch(e){
+    toast('No se pudo descargar user.csv directamente (CORS/sin red). Ejecuta el servidor local o verifica conexión.');
+  }
+}
+$('updateRadioId').onclick=updateRadioIdUsers;
+$('updateRadioIdHome').onclick=updateRadioIdUsers;
+
+// --- BRANDMEISTER ---
+function loadCustomBm(){try{return JSON.parse(localStorage.getItem(STORAGE_BM)||'[]')}catch(_){return []}}
+function renderBmList(){
+  const q=($('bmSearch').value||'').toLowerCase().trim();
+  const custom=loadCustomBm().map(x=>({...x,custom:true}));
+  const all=[...custom,...bmMasters];
+  const filtered=all.filter(x=>!q||`${x.id||''} ${x.country||''} ${x.name||''} ${x.host}`.toLowerCase().includes(q)).slice(0,40);
+  $('bmList').innerHTML=filtered.map(x=>`
+    <div class="bm-item">
+      <div>
+        <strong>${esc(x.name||x.country||'Master')}</strong> ${x.custom?'<span class="tag ok">Manual</span>':''}
+        <div class="hint mono">${esc(x.host)}:${esc(x.port||62031)} ${x.country?'· '+esc(x.country):''}</div>
+      </div>
+      <div class="controls">
+        <button type="button" class="small primary" onclick="useBm('${esc(x.host)}',${Number(x.port||62031)})">Usar</button>
+        ${x.custom?`<button type="button" class="small danger" onclick="delCustomBm('${esc(x.host)}')">✕</button>`:''}
+      </div>
+    </div>`).join('')||'<div class="bm-item"><span class="hint">Sin resultados.</span></div>';
+}
+window.useBm=(host,port)=>{$('GatewayAddress').value=host;$('GatewayPort').value=port||62031;$('netenable').checked=true;toast(`Servidor seleccionado: ${host}:${port||62031}`)};
+window.delCustomBm=host=>{localStorage.setItem(STORAGE_BM,JSON.stringify(loadCustomBm().filter(x=>x.host!==host)));renderBmList()};
+$('bmSearch').oninput=renderBmList;
+$('addCustomBm').onclick=()=>{
+  const name=$('customBmName').value.trim()||'Servidor personalizado';
+  const host=$('customBmHost').value.trim();
+  const port=Number($('customBmPort').value||62031);
+  if(!host){toast('Ingresa la dirección o IP del servidor.');return}
+  const list=loadCustomBm();
+  list.unshift({id:'manual',country:'Personalizado',name,host,port});
+  localStorage.setItem(STORAGE_BM,JSON.stringify(list));
+  $('customBmName').value='';$('customBmHost').value='';
+  renderBmList();useBm(host,port);
+};
+async function fetchBrandMeister(){
+  try{
+    let data;
+    if(localBackend){try{data=await api('/api/brandmeister')}catch(_){}}
+    if(!data){const r=await fetch('https://api.brandmeister.network/v2/master/');if(r.ok)data=await r.json()}
+    if(Array.isArray(data)&&data.length){
+      bmMasters=data.map(m=>({id:String(m.id||''),country:m.country||m.name||'',name:`BM ${m.country||m.id} (${m.id})`,host:m.address||m.host||`${m.id}.master.brandmeister.network`,port:Number(m.port||62031)}));
+      renderBmList();toast(`Lista BrandMeister actualizada (${bmMasters.length} maestros).`);
+    }
+  }catch(_){renderBmList();toast('Usando directorio BrandMeister integrado.')}
+}
+$('bmFetch').onclick=fetchBrandMeister;
+
+// --- LOG TABLE ---
+function renderLogs(){
+  const f=$('filter')?.value||'all', q=($('search')?.value||'').toLowerCase();
+  const filtered=logs.filter(x=>{
+    const u=lookupUserFromLog(x.message,x.category);
+    return (f==='all'||x.category===f)&&(!q||`${x.message} ${x.protocol||''} ${x.detail||''} ${u.id} ${u.user} ${u.country}`.toLowerCase().includes(q));
+  }).slice().reverse();
+  const makeRows=arr=>arr.map(x=>{
+    const lvl=x.level||(x.category==='error'?'error':'info');
+    const tagCls=lvl==='error'?'bad':lvl==='ok'?'ok':lvl==='warn'?'warn':'';
+    const tagTxt=lvl==='error'?'ERROR':lvl==='ok'?'OK':lvl==='warn'?'AVISO':'INFO';
+    const u=lookupUserFromLog(x.message,x.category);
+    return `<tr>
+      <td class="mono">${esc(x.time)}</td>
+      <td class="mono">${esc(u.id)}</td>
+      <td><strong>${esc(u.user)}</strong></td>
+      <td>${esc(u.country)}</td>
+      <td><span class="tag">${esc(x.protocol||'Sistema')}</span></td>
+      <td class="mono">${esc(x.detail||'—')}</td>
+      <td><span class="tag ${tagCls}">${tagTxt}</span></td>
+      <td>${esc(x.message)}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" class="hint">Sin mensajes registrados.</td></tr>';
+  if($('logs'))$('logs').innerHTML=makeRows(filtered);
+  if($('recentlogs'))$('recentlogs').innerHTML=makeRows(filtered.slice(0,8));
+}
+
+// --- STATUS LIGHTS & REFRESH ---
+function updateStatusLights(s){
+  const active=s?(s.state==='ejecutando'||s.state==='simulado'):(hotspotConnected||simRunning);
+  const isSim=s?s.simulated:!hotspotConnected;
+  const hostStateText=s?(s.state==='simulado'?'Simulación':active?'Conectado':'Detenido'):(hotspotConnected?'Conectado al radio':simRunning?'Simulación activa':'Detenido');
+  $('topstate').textContent=hostStateText;
+  $('hoststate').textContent=hostStateText;
+  $('topdot').className='dot '+(active?'good pulse':'warn');
+  $('hostdot').className='dot '+(active?'good pulse':'warn');
+  $('simtag').textContent=hotspotConnected?'WEB SERIAL':isSim?'SIMULACIÓN':'HARDWARE';
+  const up=s?s.uptime_seconds:(active?Math.floor((Date.now()-simStartedAt)/1000):0);
+  $('uptime').textContent=up?`Activo ${up}s`:'Sin sesión activa';
+
+  const selectedPort=$('port').value||conf.Modem.UARTPort||'';
+  const matchedPort=ports.find(x=>x.path===selectedPort);
+  if(hotspotConnected||(active&&matchedPort&&matchedPort.permitted)){
+    $('radiodot').className='dot good pulse';
+    $('dashport').textContent=selectedPort||webSerialLabel||'Conectado';
+    $('radiostate').textContent=webSerialFirmware||'Hotspot conectado al radio';
+  }else if(cableAuthorized||selectedPort){
+    $('radiodot').className='dot warn';
+    $('dashport').textContent=selectedPort||webSerialLabel||'Cable listo';
+    $('radiostate').textContent='Cable conectado · Hotspot detenido';
+  }else{
+    $('radiodot').className='dot bad';
+    $('dashport').textContent='Desconectado';
+    $('radiostate').textContent='Conecta el cable en Radio / USB';
+  }
+
+  const anyNet=conf['DMR Network'].Enable==='1'||conf['D-Star Network'].Enable==='1'||conf['System Fusion Network'].Enable==='1'||conf['M17 Network'].Enable==='1'||conf.P25.Enable==='1'||conf.NXDN.Enable==='1';
+  if(anyNet&&active){
+    $('netdot').className='dot good pulse';
+    $('networkstate').textContent='Conectada ('+(conf['DMR Network'].GatewayAddress||'Gateway')+')';
+    $('nethint').textContent='Tráfico de red habilitado';
+  }else if(anyNet){
+    $('netdot').className='dot warn';
+    $('networkstate').textContent='En espera (hotspot detenido)';
+    $('nethint').textContent=conf['DMR Network'].GatewayAddress||'Configura GatewayAddress';
+  }else{
+    $('netdot').className='dot bad';
+    $('networkstate').textContent='Desconectada';
+    $('nethint').textContent='Red deshabilitada en Protocolos y Red';
+  }
+
+  const hasCall=Boolean(conf.General.Callsign&&conf.General.Id);
+  $('stationdot').className='dot '+(hasCall?'good':'warn');
+  $('callsign').textContent=conf.General.Callsign||'Sin configurar';
+  $('stationid').textContent='DMR ID '+(conf.General.Id||'—');
+
+  $('freq').textContent=conf.Modem.RXFrequency?(Number(conf.Modem.RXFrequency)/1e6).toFixed(6)+' MHz':'—';
+  $('cc').textContent=conf.DMR.ColorCode||'1';
+  const protos=[];
+  if(conf.DMR.Enable==='1')protos.push('DMR');
+  if(conf['D-Star'].Enable==='1')protos.push('D-Star');
+  if(conf['System Fusion'].Enable==='1')protos.push('YSF');
+  if(conf.M17.Enable==='1')protos.push('M17');
+  if(conf.P25.Enable==='1')protos.push('P25');
+  if(conf.NXDN.Enable==='1')protos.push('NXDN');
+  $('activeProtos').textContent=protos.join(' · ')||'Ninguno';
+}
+
+async function refresh(){
+  if(localBackend){
+    try{const [s,l]=await Promise.all([api('/api/status'),api('/api/logs')]);logs=l;updateStatusLights(s);renderLogs();return}
+    catch(_){}
+  }
+  updateStatusLights(null);
+  renderLogs();
+}
+
+async function diagnostics(){
+  if(localBackend){
+    try{const d=await api('/api/diagnostics');$('checks').innerHTML=d.map(x=>`<div class="check"><b class="${x.ok?'ok':'no'}">${x.ok?'✓':'!'}</b><div><strong>${esc(x.name)}</strong><div class="hint">${esc(x.detail)}${x.ok?'':' · Solución: '+esc(x.solution)}</div></div><span class="tag">${x.ok?'OK':'REVISAR'}</span></div>`).join('');return}
+    catch(_){}
+  }
+  const checks=[
+    {name:'Modo de ejecución',ok:true,detail:'Modo Web / Offline activo en el navegador.',solution:''},
+    {name:'Web Serial API',ok:'serial' in navigator,detail:'serial' in navigator?'Disponible en este navegador':'No soportado',solution:'Usa Chrome, Edge u Opera.'},
+    {name:'Cable USB DM-32UV',ok:cableAuthorized||hotspotConnected,detail:cableAuthorized||hotspotConnected?(webSerialFirmware||webSerialLabel||'Cable autorizado'):'Sin conectar',solution:'Ve a Radio / USB y conecta el cable.'},
+    {name:'Estación (Callsign y DMR ID)',ok:Boolean(conf.General.Callsign&&conf.General.Id),detail:`${conf.General.Callsign||'—'} / ${conf.General.Id||'—'}`,solution:'Completa Callsign y DMR ID.'},
+    {name:'Red DMR / BrandMeister',ok:conf['DMR Network'].Enable==='1'&&Boolean(conf['DMR Network'].GatewayAddress),detail:conf['DMR Network'].GatewayAddress||'No configurada',solution:'Elige un servidor BrandMeister.'}
+  ];
+  $('checks').innerHTML=checks.map(x=>`<div class="check"><b class="${x.ok?'ok':'no'}">${x.ok?'✓':'!'}</b><div><strong>${esc(x.name)}</strong><div class="hint">${esc(x.detail)}${x.ok?'':' · Solución: '+esc(x.solution)}</div></div><span class="tag">${x.ok?'OK':'REVISAR'}</span></div>`).join('');
+}
+
+$('iniRefresh').onclick=()=>{$('iniEditor').value=generateIni(collect());toast('INI regenerado desde los formularios.')};
+$('iniDownload').onclick=()=>download('MMDVM.ini',$('iniEditor').value,'text/plain');
+$('iniImportBtn').onclick=()=>$('iniImportFile').click();
+$('iniImportFile').onchange=async e=>{
+  if(!e.target.files[0])return;
+  $('iniEditor').value=await e.target.files[0].text();
+  conf=parseIniText($('iniEditor').value);fill();
+  toast('INI importado. Pulsa Guardar para confirmar.');
+};
+$('saveIni').onclick=async()=>{conf=parseIniText($('iniEditor').value);fill();await saveConfig('Archivo INI')};
+$('discardIni').onclick=()=>{$('iniEditor').value=generateIni(conf);toast('Cambios del INI descartados.')};
+
+async function loadProfiles(){
+  let list=[];
+  if(localBackend){try{list=await api('/api/profiles')}catch(_){}}
+  else{try{list=Object.keys(JSON.parse(localStorage.getItem(STORAGE_PROFILES)||'{}'))}catch(_){}}
+  $('profiles').innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">Sin perfiles</option>';
+}
+$('profileSave').onclick=async()=>{
+  const name=$('profilename').value.trim();if(!name){toast('Escribe un nombre.');return}
+  conf=collect();
+  if(localBackend){try{await api('/api/profiles',{name,config:conf});await loadProfiles();toast('Perfil guardado.');return}catch(e){toast(e.message);return}}
+  const all=JSON.parse(localStorage.getItem(STORAGE_PROFILES)||'{}');all[name]=conf;localStorage.setItem(STORAGE_PROFILES,JSON.stringify(all));
+  await loadProfiles();toast('Perfil guardado localmente.');
+};
+$('profileLoad').onclick=async()=>{
+  const name=$('profiles').value;if(!name)return;
+  if(localBackend){try{await api('/api/profiles/'+encodeURIComponent(name),{});conf=await api('/api/config');fill();toast('Perfil restaurado.');await refresh();return}catch(e){toast(e.message);return}}
+  const all=JSON.parse(localStorage.getItem(STORAGE_PROFILES)||'{}');
+  if(all[name]){conf=mergeDefaults(all[name]);fill();localStorage.setItem(STORAGE_CFG,JSON.stringify(conf));await refresh();toast('Perfil restaurado.')}
+};
+$('profileExport').onclick=()=>download('dm32-config.json',JSON.stringify(collect(),null,2),'application/json');
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{conf=mergeDefaults(JSON.parse(await e.target.files[0].text()));fill();await saveConfig('Perfil importado')}catch(x){toast('No se pudo importar: '+x.message)}};
+
+$('start').onclick=()=>$('modal').classList.remove('hidden');
+$('cancelStart').onclick=()=>$('modal').classList.add('hidden');
+$('confirmStart').onclick=async()=>{
+  try{
+    await saveConfig('Configuración');
+    if(localBackend){
+      await api('/api/start',{});
+      toast('MMDVMHost iniciado con frecuencia '+(Number(conf.Modem.RXFrequency)/1e6).toFixed(3)+' MHz.');
+    }else if(cableAuthorized||('serial' in navigator&&(await navigator.serial.getPorts()).length)){
+      await sendMmdvmFramesToRadio();
+      const mhz=(Number(conf.Modem.RXFrequency||438800000)/1e6).toFixed(4);
+      addLocalLog(`Hotspot conectado al radio en ${mhz} MHz.`,'mmdvmhost','DMR',`${mhz} MHz`,'ok');
+      toast(`Hotspot conectado en ${mhz} MHz.`);
+    }else{
+      simRunning=true;simStartedAt=Date.now();
+      addLocalLog('Hotspot iniciado en modo simulación web.','mmdvmhost','DMR','Simulación','ok');
+      toast('Simulación iniciada. Conecta el cable USB para enviarlo al radio.');
+    }
+    await refresh();
+  }catch(e){toast(e.message)}finally{$('modal').classList.add('hidden')}
+};
+$('stop').onclick=async()=>{
+  try{
+    if(localBackend){await api('/api/stop',{})}
+    else{await stopWebHotspot();addLocalLog('Hotspot detenido.','sistema','Sistema','Detenido','warn')}
+    toast('Hotspot detenido.');await refresh();
+  }catch(e){toast(e.message)}
+};
+$('restart').onclick=async()=>{
+  if(!confirm('¿Reiniciar Hotspot?'))return;
+  try{
+    await saveConfig('Configuración');
+    if(localBackend){await api('/api/restart',{});toast('Reinicio solicitado.')}
+    else{await stopWebHotspot();if(cableAuthorized)await sendMmdvmFramesToRadio();else{simRunning=true;simStartedAt=Date.now()}toast('Hotspot reiniciado.')}
+    await refresh();
+  }catch(e){toast(e.message)}
+};
+
+$('filter').onchange=renderLogs;$('search').oninput=renderLogs;
+$('clear').onclick=async()=>{if(localBackend){try{await api('/api/logs/clear',{})}catch(_){}}logs=[];localStorage.removeItem(STORAGE_LOGS);renderLogs()};
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('exportlogs').onclick=()=>download('dm32-logs.txt',logs.map(x=>`${x.time} [${x.category}] [${x.protocol||'Sistema'}] ${x.message}`).join('\n'),'text/plain');
+$('exportcsv').onclick=()=>{
+  const csv=['Hora,ID,Usuario,Pais,Modo,Detalle,Estado,Mensaje',...logs.map(x=>{const u=lookupUserFromLog(x.message,x.category);return[x.time,u.id,u.user,u.country,x.protocol||'Sistema',x.detail||'—',x.level||'info',x.message].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')})].join('\n');
+  download('dm32-logs.csv',csv,'text/csv');
+};
+
+$('downloadOffline').onclick=()=>{
+  download('dm32-hotspot-web-offline.html','<!doctype html>\n'+document.documentElement.outerHTML,'text/html');
+  toast('Archivo offline descargado.');
+};
+
+function selectOsTab(os){
+  document.querySelectorAll('.os-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.os===os));
+  ['win','mac','lin'].forEach(k=>$('os-'+k).classList.toggle('hidden',k!==os));
+}
+document.querySelectorAll('.os-tabs button').forEach(b=>b.onclick=()=>selectOsTab(b.dataset.os));
+const ua=(navigator.userAgent||'').toLowerCase();
+selectOsTab(ua.includes('win')?'win':ua.includes('mac')?'mac':'lin');
+
+(async()=>{
+  applyTheme(localStorage.getItem(STORAGE_THEME)||'dark');
+  applyLang(currentLang);
+  await loadCachedRadioId();
+  try{
+    if(location.protocol==='http:'||location.protocol==='https:'){
+      const r=await fetch('/api/status').catch(()=>null);
+      if(r&&r.ok){
+        localBackend=true;
+        const stream=new EventSource('/api/events');
+        stream.addEventListener('log',e=>{try{logs.push(JSON.parse(e.data));if(logs.length>500)logs.shift();renderLogs()}catch(_){}});
+      }
+    }
+  }catch(_){}
+  updateModeBadge();
+  if(localBackend){
+    try{
+      conf=mergeDefaults(await api('/api/config'));
+      const settings=await api('/api/settings');
+      $('exe').value=settings.executable||'';
+      $('configpath').value=settings.config_path||'';
+    }catch(_){}
+  }else{
+    try{
+      const saved=localStorage.getItem(STORAGE_CFG);
+      if(saved)conf=mergeDefaults(JSON.parse(saved));
+      const savedLogs=localStorage.getItem(STORAGE_LOGS);
+      if(savedLogs)logs=JSON.parse(savedLogs);
+      if(!logs.length)addLocalLog('Iniciado en Modo Web / Offline. Conecta el cable USB y luego inicia el hotspot.','sistema','Sistema','Listo','info');
+    }catch(_){}
+  }
+  fill();
+  renderBmList();
+  await portsLoad();
+  await refresh();
+  setInterval(refresh,2000);
+})();
+</script>
+</body>
+</html>
